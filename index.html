@@ -436,7 +436,7 @@ function addOb(type,l,z){
   else{g.add(at(box(1.9,2.8,7,new THREE.MeshLambertMaterial({color:a,transparent:true,opacity:.85})),0,1.4,0));g.add(at(box(2.1,.35,7.2,b),0,2.95,0));for(let i=0;i<6;i++)g.add(at(cone(.12,.5,0xdff1ff,6),-.8+i*.32,.2+(i%2)*.1,-3.55))}
  }
  g.traverse(m=>m.castShadow=true);
- const ent={t:'ob',k:type,x:LANES[l],y:0,z,half:type==='block'?(k==='city'?2.1:3.5):.25,o:g};if(k==='city'&&type==='block'&&(cityPhase===0||cityPhase===2)&&R()<.75){ent.v=11+R()*6;g.rotation.y=PI}addEnt(ent);
+ const ent={t:'ob',k:type,x:LANES[l],y:0,z,half:type==='block'?(k==='city'?2.1:3.5):.25,o:g};if(k==='city'&&type==='block'&&(cityPhase===0||cityPhase===2)&&R()<.75&&!ents.some(o=>o.t==='ob'&&Math.abs(o.x-LANES[l])<.5&&o.z>z-8)){ent.v=11+R()*6;g.rotation.y=PI}addEnt(ent);
 }
 const wpick=o=>{let s=Object.values(o).reduce((a,b)=>a+b,0)*R();for(const[k,v]of Object.entries(o)){if((s-=v)<0)return k}return Object.keys(o)[0]};
 function spawnRow(z){if(ending)return;

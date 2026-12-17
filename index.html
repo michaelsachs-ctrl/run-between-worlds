@@ -129,6 +129,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-o
   #tip{margin:auto auto 18vh;background:#1d1b2ed9;color:#fff;padding:10px 16px;border-radius:14px;font-weight:700;text-align:center;transition:opacity .5s}
   #ink{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .5s}#ink.on{opacity:1}#ink i{position:absolute;border-radius:46% 54% 41% 59%/52% 44% 56% 48%;background:radial-gradient(circle at 45% 40%,#2a1640,#0d0618 60%);box-shadow:0 0 0 14px #0d061888}
   #alarm{position:absolute;inset:0;pointer-events:none;display:none;flex-direction:column;align-items:center;padding-top:calc(110px + env(safe-area-inset-top));box-shadow:inset 0 0 0 10px #ff1744;animation:al .5s steps(2) infinite}#alarm.on{display:flex}#alarm b{background:#ff1744;color:#fff;font:900 28px Rubik,sans-serif;padding:8px 18px;border-radius:14px}#alarm span{margin-top:6px;background:#1d1b2ed9;color:#fff;font-weight:700;padding:6px 12px;border-radius:10px}#alarm.gull{box-shadow:none;animation:none}#alarm.gull b{background:#fff;color:#1d1b2e;box-shadow:0 4px 0 #0003}@keyframes al{50%{box-shadow:inset 0 0 0 10px transparent}}
+  #conf{position:absolute;inset:0;pointer-events:none;overflow:hidden;display:none}#conf.on{display:block}#conf i{position:absolute;top:-24px;height:14px;border-radius:3px;animation:fall linear forwards}@keyframes fall{to{transform:translateY(110vh) rotate(900deg)}}
+  .card{position:relative}.done{position:absolute;top:8px;left:8px;width:34px;height:34px;border-radius:50%;background:#2e7d32;color:#fff;display:grid;place-items:center;font:900 20px Rubik,sans-serif;box-shadow:0 3px 0 #1b5e20;z-index:2}
+  .seaart{position:relative;overflow:hidden;background:linear-gradient(#8fd8ff 0 52%,#1a8fd6 52%)}.seaart .sun{position:absolute;right:12%;top:12%;width:16px;height:16px;border-radius:50%;background:#ffe082}.seaart .wv{position:absolute;left:-20%;right:-20%;top:48%;height:10px;background:radial-gradient(circle at 10px -2px,transparent 9px,#1a8fd6 10px) 0 0/20px 10px repeat-x;animation:wv 2s linear infinite}.seaart .wv2{top:70%;opacity:.5;background:radial-gradient(circle at 10px -2px,transparent 9px,#4fc3f7 10px) 0 0/20px 10px repeat-x;animation-duration:3s}@keyframes wv{to{transform:translateX(20px)}}
+  .boat{position:absolute;top:22%;width:46px;height:34px;animation:sail 7s linear infinite}.boat b{position:absolute;bottom:0;left:0;width:46px;height:12px;background:#fff;clip-path:polygon(0 0,100% 0,82% 100%,14% 100%);border-bottom:3px solid #e53935}.boat i{position:absolute;bottom:12px;left:20px;width:3px;height:22px;background:#6d4524}.boat u{position:absolute;bottom:14px;left:23px;width:18px;height:20px;background:#fff3e0;clip-path:polygon(0 0,0 100%,100% 100%)}.boat s{position:absolute;bottom:14px;left:4px;width:15px;height:15px;background:#ff4d6d;clip-path:polygon(100% 0,100% 100%,0 100%)}@keyframes sail{0%{left:-50px;transform:translateY(0) rotate(-3deg)}25%{transform:translateY(2px) rotate(3deg)}50%{transform:translateY(0) rotate(-3deg)}75%{transform:translateY(2px) rotate(3deg)}100%{left:105%;transform:translateY(0) rotate(-3deg)}}
   #toast{position:absolute;top:calc(70px + env(safe-area-inset-top));left:50%;transform:translateX(-50%) translateY(-20px);background:#1d1b2e;color:#fff;padding:12px 18px;border-radius:14px;font-weight:700;opacity:0;transition:.25s;max-width:90vw;text-align:center;pointer-events:none}
   #toast.on{opacity:1;transform:translateX(-50%)}
   .res{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -156,6 +160,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-o
 
   <div id="ink"></div>
   <div id="alarm"><b id="alB">אזעקת צונאמי!</b><span id="alS">עבור למסלול הירוק</span></div>
+  <div id="conf"></div>
   <div id="toast"></div>
 </div>
 
@@ -186,7 +191,7 @@ const ITEMS=[
 const WORLDS={
  city:{name:'עיר',price:0,desc:'רחובות, אוטובוסים וגורדי שחקים',sky:0x8fd3ff,fog:0xcdeeff,ground:0x6f7a82,path:0x3c4148,curb:0xdddddd,dash:0xffffff,css:'linear-gradient(#8fd3ff 55%,#3c4148 55%)',ob:{low:[0xe53935,0xffffff],high:[0xffc107,0x222222],block:[0x1e88e5,0xbfe9ff]}},
  desert:{name:'מדבר',price:1000,desc:'דיונות, קקטוסים ופירמידות',sky:0xffcf8a,fog:0xffe2b8,ground:0xe6bf7e,path:0xc9965a,curb:0xa8743f,dash:0xf3dcae,css:'linear-gradient(#ffcf8a 55%,#e6bf7e 55%)',ob:{low:[0x8d5a2b,0xc69c6d],high:[0x795548,0xf3dcae],block:[0xc2955c,0x8d5a2b]}},
- sea:{name:'ים',price:2000,desc:'רציף עץ, סירות ומצופים',sky:0x7fd0ff,fog:0xbfe9ff,ground:0x1a8fd6,path:0xebd49c,curb:0xd2b06a,dash:0xdcc184,css:'linear-gradient(#7fd0ff 55%,#1a8fd6 55%)',ob:{low:[0x8d5a2b,0x333333],high:[0xffffff,0xe53935],block:[0xffffff,0x1565c0]}},
+ sea:{name:'ים',price:2000,desc:'כרישים, תמנון ענק וצונאמי',sky:0x7fd0ff,fog:0xbfe9ff,ground:0x1a8fd6,path:0xebd49c,curb:0xd2b06a,dash:0xdcc184,css:'linear-gradient(#7fd0ff 55%,#1a8fd6 55%)',ob:{low:[0x8d5a2b,0x333333],high:[0xffffff,0xe53935],block:[0xffffff,0x1565c0]}},
  snow:{name:'שלג',price:4000,desc:'אורנים, אנשי שלג ושלג יורד',sky:0xbfdcf5,fog:0xeaf4fb,ground:0xf5f9fc,path:0xcfdfeb,curb:0x9fb9cc,dash:0xffffff,css:'linear-gradient(#bfdcf5 55%,#f5f9fc 55%)',ob:{low:[0x9fd8ff,0xffffff],high:[0xd32f2f,0xffffff],block:[0x5c8fb8,0xdff1ff]}}
 };
 const WK=Object.keys(WORLDS);
@@ -195,7 +200,7 @@ const hex=c=>'#'+c.toString(16).padStart(6,'0');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 
 /* save */
-const def=()=>({name:'',coins:0,best:0,worlds:['city'],world:'city',items:[],equip:{hat:null,glasses:null,shirt:null,shoes:null}});
+const def=()=>({name:'',coins:0,best:0,worlds:['city'],world:'city',items:[],equip:{hat:null,glasses:null,shirt:null,shoes:null},done:{}});
 let S=def();
 const save=()=>{try{localStorage.setItem('worldrun',JSON.stringify(S))}catch(e){}};
 const loadSaved=()=>{try{return JSON.parse(localStorage.getItem('worldrun')||'null')}catch(e){return null}};
@@ -496,16 +501,17 @@ function tsuTick(dt,dz,now){
 let alT=0;
 function setAlarm(b,t,c,dur=0){$('alB').textContent=b;$('alS').textContent=t;const el=$('alarm');el.className=c;el.classList.add('on');alT=dur}
 const poopM=new THREE.MeshLambertMaterial({color:0xf5f5f0}),poopShM=new THREE.MeshBasicMaterial({color:0xff1744,transparent:true,opacity:.55,depthWrite:false});
-let poops=[],poopOn=0,poopDone=0,poopCD=0;
+let poops=[],poopOn=0,poopDone=0,poopCD=0,poopSeen=[];const GULLW=[900,1900,2900,3900];
 const pgulls=[0,1,2,3,4].map(i=>{const b=G(),l=at(G(),-.08,0,0),r=at(G(),.08,0,0);l.add(at(box(1.1,.06,.4,0xffffff),-.55,0,0));r.add(at(box(1.1,.06,.4,0xffffff),.55,0,0));b.add(l,r,box(.3,.28,.8,0xffffff),at(cone(.08,.25,0xffa000,4),0,0,-.5));b.userData={l,r,o:i*1.3};b.visible=false;scene.add(b);return b});
 function spawnPoop(){const T=1.05,tgt=R()<.35?lane:R()*3|0,x=LANES[tgt]+(R()-.5)*.7,z=-(speed*T)+(R()-.5)*10;
  const g=G();const a=ball(.2,poopM);a.scale.y=.8;g.add(a,at(ball(.14,poopM),.05,.16,0),at(ball(.08,0x8d8d7a),.02,.28,0));const sh=new THREE.Mesh(new THREE.CircleGeometry(.4,14),poopShM);sh.rotation.x=-PI/2;scene.add(g,sh);
  poops.push({g,sh,x,z,y:11.5,vy:11.5/T,ground:0})}
-function poopReset(){poops.forEach(p=>{scene.remove(p.g,p.sh)});poops=[];poopOn=0;poopDone=0;pgulls.forEach(b=>b.visible=false)}
+function poopReset(){poops.forEach(p=>{scene.remove(p.g,p.sh)});poops=[];poopOn=0;poopDone=0;poopSeen=[];pgulls.forEach(b=>b.visible=false)}
 function poopTick(dt,dz,now){
- if(!poopOn&&!poopDone&&runCoins>=900){poopOn=1;poopCD=1.2;setAlarm('לשחפים יש שירותים!','התחמק מהקקי עד 1,000 מטבעות','gull',3);pgulls.forEach(b=>b.visible=true)}
- if(poopOn&&runCoins>=1000){poopOn=0;poopDone=1;pgulls.forEach(b=>b.visible=false);toast('השחפים סיימו. אפשר לנשום!')}
- if(poopOn){poopCD-=dt;if(poopCD<=0){poopCD=.45+R()*.3;spawnPoop()}
+ const gw=GULLW.findIndex(a=>runCoins>=a&&runCoins<a+100);
+ if(!poopOn&&gw>=0&&!poopSeen.includes(gw)){poopSeen.push(gw);poopOn=1;poopCD=1.2;setAlarm('לשחפים יש שירותים!','התחמק מהקקי עד '+(GULLW[gw]+100).toLocaleString()+' מטבעות','gull',3);pgulls.forEach(b=>b.visible=true)}
+ if(poopOn&&gw<0){poopOn=0;pgulls.forEach(b=>b.visible=false);toast('השחפים סיימו. אפשר לנשום!')}
+ if(poopOn){poopCD-=dt;if(poopCD<=0){poopCD=.75+R()*.45;spawnPoop()}
   pgulls.forEach((b,i)=>{const u=b.userData,t=now/1000+u.o;b.position.set(Math.sin(t*1.3)*4.5,12+Math.sin(t*2)*.6,-14-i*3);b.rotation.z=Math.cos(t*1.3)*.3;const f=Math.sin(now/90+i)*.6;u.l.rotation.z=f;u.r.rotation.z=-f})}
  for(const p of poops){p.z+=dz;
   if(!p.ground){p.y-=p.vy*dt;if(p.y<=.15){p.y=.08;p.ground=1;p.g.scale.set(2.2,.25,2.2);p.sh.visible=false;burst(p.x,.2,p.z,0xffffff,4,2.5)}
@@ -528,12 +534,15 @@ function lifeTick(dt,dz){
 /* state */
 let mode='menu',scr='load',speed=0,dist=0,lane=1,px=0,py=0,vy=0,slideT=0,runCoins=0,gap=0,pw={},anim=0,tipT=0;
 const GRAV=40;
-function startRun(){seaReset();
+let won=0,cT;
+function confetti(){const el=$('conf');el.innerHTML=Array.from({length:150},(_,i)=>`<i style="left:${R()*100}%;background:${['#ff4d6d','#ffc83d','#2d7ff9','#26a69a','#ab47bc','#7cb342'][i%6]};animation-delay:${(R()*1.8).toFixed(2)}s;animation-duration:${(2.6+R()*2).toFixed(2)}s;width:${6+R()*8|0}px"></i>`).join('');el.classList.add('on');clearTimeout(cT);cT=setTimeout(()=>el.classList.remove('on'),7000)}
+function winRun(){gameOver();won=1;shake=0;S.done.sea=1;save();$('oT').textContent='ניצחת את עולם הים!';$('oB').textContent='הגעת ל-5,000 מטבעות. העולם מסומן אצלך בוי ✓';confetti()}
+function startRun(){won=0;$('conf').classList.remove('on');seaReset();
  clearEnts();lane=1;px=0;py=0;vy=0;slideT=0;dist=0;runCoins=0;speed=16;pw={x:1,xt:0,magnet:0,shield:0,jump:0};
  for(let z=-45;z>-130;z-=20+R()*8)spawnRow(z);gap=12;
  mode='play';tipT=4;$('tip').style.opacity=1;show('hud');
 }
-function toHome(){seaReset();clearEnts();mode='menu';px=0;py=0;vy=0;slideT=0;show('home')}
+function toHome(){won=0;$('conf').classList.remove('on');seaReset();clearEnts();mode='menu';px=0;py=0;vy=0;slideT=0;show('home')}
 function gameOver(){$('alarm').classList.remove('on');strips.forEach(m=>m.visible=false);$('ink').classList.remove('on');inkT=0;shake=.6;burst(px,py+2.6,0,0xffeb3b,12,5);
  mode='over';const m=Math.floor(dist);S.coins+=runCoins;const rec=m>S.best;if(rec)S.best=m;save();
  $('oM').textContent=m.toLocaleString();$('oC').textContent=runCoins.toLocaleString();
@@ -579,7 +588,8 @@ function show(id){
 function renderWorlds(){
  $('wList').innerHTML=WK.map(k=>{const w=WORLDS[k],own=S.worlds.includes(k),sel=S.world===k;
   const btn=sel?'<button disabled>נבחר</button>':own?`<button data-sel="${k}">בחר</button>`:`<button class="buy" data-bw="${k}"><span class="coin"></span>${w.price.toLocaleString()}</button>`;
-  return `<div class="card ${sel?'sel':''}"><div class="sw" style="background:${w.css}"></div><b>${w.name}</b><span class="d">${own?w.desc:'נעול · '+w.desc}</span>${btn}</div>`}).join('');
+  const art=k==='sea'?'<div class="sw seaart"><span class="sun"></span><span class="boat"><s></s><i></i><u></u><b></b></span><span class="wv"></span><span class="wv wv2"></span></div>':`<div class="sw" style="background:${w.css}"></div>`;
+  return `<div class="card ${sel?'sel':''}">${S.done[k]?'<span class="done" aria-label="הושלם">✓</span>':''}${art}<b>${w.name}</b><span class="d">${own?w.desc:'נעול · '+w.desc}</span>${btn}</div>`}).join('');
 }
 function renderShop(){
  if(!S.worlds.includes(shopTab))shopTab=S.world;
@@ -666,6 +676,7 @@ function frame(now){
    if(e.z>14){e.dead=1;scene.remove(e.o)}
   }
   ents=ents.filter(e=>!e.dead);
+  if(S.world==='sea'&&mode==='play'&&runCoins>=5000)winRun();
   if(S.world==='sea'&&mode==='play'){tsuTick(dt,dz,now);if(mode==='play')seaTick(dt,now);if(mode==='play')poopTick(dt,dz,now)}
   if((hudT-=dt)<=0){hudT=.1;
    $('sc').textContent=Math.floor(dist).toLocaleString();$('rc').textContent=runCoins.toLocaleString();
@@ -682,9 +693,9 @@ function frame(now){
  hipL.rotation.x=air?-.6:sw;hipR.rotation.x=air?.3:-sw;shL.rotation.x=air?-2.4:-sw*.9;shR.rotation.x=air?-2.4:sw*.9;
  body.rotation.x+=((sl?1.25:0)-body.rotation.x)*Math.min(1,dt*18);
  body.position.y=(!air&&!sl&&running)?Math.abs(Math.sin(anim))*.08:0;
- if(mode==='over')body.rotation.x+=(-1.3-body.rotation.x)*Math.min(1,dt*6);
+ if(mode==='over'&&!won)body.rotation.x+=(-1.3-body.rotation.x)*Math.min(1,dt*6);
  P.position.set(px,py,0);shieldB.visible=mode==='play'&&pw.shield>0;shieldB.scale.setScalar(1+Math.sin(now/140)*.05);
- dizzy.visible=mode==='over';dizzy.rotation.y+=dt*4;
+ dizzy.visible=mode==='over'&&!won;if(won&&mode==='over'){body.position.y=Math.abs(Math.sin(now/180))*.6;shR.rotation.x=shL.rotation.x=-2.8}dizzy.rotation.y+=dt*4;
  sun.position.set(px-6,14,8);sun.target.position.set(px,0,-4);blob.visible=false;
  blob.position.set(px,.03,0);const bs=Math.max(.4,1-py*.12);blob.scale.set(bs,bs,bs);
  /* camera */
@@ -699,7 +710,7 @@ function frame(now){
 /* boot */
 function boot(d){
  S=Object.assign(def(),loadSaved()||{},(d&&d.S)||{});
- S.equip=Object.assign(def().equip,S.equip||{});
+ S.equip=Object.assign(def().equip,S.equip||{});S.done=S.done||{};
  if(!WORLDS[S.world]||!S.worlds.includes(S.world))S.world='city';
  shopTab=S.world;buildWorld(S.world);dress();resize();
  show(S.name?'home':'nameScr');

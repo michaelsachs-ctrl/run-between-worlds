@@ -127,6 +127,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-o
   .pc s{display:block;width:60px;height:6px;border-radius:9px;background:#fff3;text-decoration:none;overflow:hidden}
   .pc s u{display:block;height:100%;background:#fff;text-decoration:none}
   #tip{margin:auto auto 18vh;background:#1d1b2ed9;color:#fff;padding:10px 16px;border-radius:14px;font-weight:700;text-align:center;transition:opacity .5s}
+  #ink{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .5s}#ink.on{opacity:1}#ink i{position:absolute;border-radius:46% 54% 41% 59%/52% 44% 56% 48%;background:radial-gradient(circle at 45% 40%,#2a1640,#0d0618 60%);box-shadow:0 0 0 14px #0d061888}
   #toast{position:absolute;top:calc(70px + env(safe-area-inset-top));left:50%;transform:translateX(-50%) translateY(-20px);background:#1d1b2e;color:#fff;padding:12px 18px;border-radius:14px;font-weight:700;opacity:0;transition:.25s;max-width:90vw;text-align:center;pointer-events:none}
   #toast.on{opacity:1;transform:translateX(-50%)}
   .res{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -152,6 +153,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-o
     <div class="two"><button class="big" data-act="again" style="font-size:20px">שוב!</button><button data-act="home">לבית</button></div>
   </div>
 
+  <div id="ink"></div>
   <div id="toast"></div>
 </div>
 
@@ -301,7 +303,7 @@ function buildWorld(k){
  snow.visible=k==='snow';
  skyM.uniforms.top.value.setHex(TOP[k]);skyM.uniforms.bot.value.setHex(W.fog);
  water.visible=k==='sea';ground.visible=k!=='sea';
- clouds=[];
+ clouds=[];ships=[];if(k==='sea')for(let i=0;i<9;i++){const sh=makeShip();world.add(sh);ships.push(sh)}
  for(let i=0;i<(k==='desert'?7:16);i++){const c=G(),cc=k==='snow'?0xe8eef5:0xffffff;for(let j=0;j<4;j++){const b=ball(3+R()*3,cc);b.scale.y=.6;b.position.set(j*4-6+R()*2,R()*2,R()*3);c.add(b)}c.position.set(-150+R()*300,28+R()*22,-70-R()*150);world.add(c);clouds.push(c)}
  birds=[];
  if(k==='sea'||k==='city')for(let i=0;i<7;i++){const b=G(),wc=k==='sea'?0xffffff:0x37474f,l=at(G(),-.05,0,0),r=at(G(),.05,0,0);l.add(at(box(.8,.05,.3,wc),-.4,0,0));r.add(at(box(.8,.05,.3,wc),.4,0,0));b.add(l,r,box(.2,.18,.5,wc));b.userData={l,r,a:R()*PI*2,rad:8+R()*14,h:9+R()*8,cz:-20-R()*40,s:.3+R()*.3};world.add(b);birds.push(b)}
@@ -376,7 +378,10 @@ function addEnt(e){e.o.position.set(e.x,e.y,e.z);scene.add(e.o);ents.push(e)}
 const coinIn=new THREE.CylinderGeometry(.26,.26,.12,20),coinInM=new THREE.MeshLambertMaterial({color:0xffa000,emissive:0x442200});
 const gc=document.createElement('canvas');gc.width=gc.height=64;{const g=gc.getContext('2d'),gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,64,64)}
 const glowTex=new THREE.CanvasTexture(gc);
-function addCoin(l,z,y=1){const g=G(),m=new THREE.Mesh(coinGeo,coinMat),n=new THREE.Mesh(coinIn,coinInM);m.rotation.x=n.rotation.x=PI/2;m.castShadow=true;g.add(m,n);g.rotation.y=z;addEnt({t:'coin',x:LANES[l],y,z,o:g})}
+const shipSh=new THREE.Shape();shipSh.moveTo(0,.2);shipSh.lineTo(0,-.02);shipSh.lineTo(.17,-.02);shipSh.closePath();
+const shipSail=new THREE.ShapeGeometry(shipSh),shipM=new THREE.MeshLambertMaterial({color:0x8a5200,side:THREE.DoubleSide});
+function shipRelief(g){for(const s of[-1,1]){const r=G();r.add(at(box(.38,.08,.03,shipM),0,-.1,0));r.add(at(box(.26,.05,.03,shipM),0,-.15,0));r.add(at(box(.03,.3,.03,shipM),-.02,.03,0));const sl=new THREE.Mesh(shipSail,shipM);sl.position.set(0,-.02,0);r.add(sl);r.position.z=s*.055;if(s<0)r.rotation.y=PI;g.add(r)}}
+function addCoin(l,z,y=1){const g=G(),m=new THREE.Mesh(coinGeo,coinMat);m.rotation.x=PI/2;m.castShadow=true;g.add(m);if(S.world==='sea')shipRelief(g);else{const n=new THREE.Mesh(coinIn,coinInM);n.rotation.x=PI/2;g.add(n)}g.rotation.y=z;addEnt({t:'coin',x:LANES[l],y,z,o:g})}
 function addPow(k,l,z){const g=G(),gl=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:PW[k].c,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false})),s=new THREE.Sprite(PT[k]);gl.scale.set(2.6,2.6,1);s.scale.set(1.3,1.3,1);g.add(gl,s);g.userData.gl=gl;addEnt({t:'pow',k,x:LANES[l],y:1.1,z,o:g})}
 function addOb(type,l,z){
  const[a,b]=WORLDS[S.world].ob[type],g=G();
@@ -407,16 +412,58 @@ function spawnRow(z){
 }
 function clearEnts(){ents.forEach(e=>scene.remove(e.o));ents=[]}
 
+/* sea world: octopus, shark, ships */
+const octo=G();{const c=0x9c4dcc,d=0x7b2fa8;const h=ball(1,c);h.scale.set(1,1.2,1);octo.add(at(h,0,1.6,0));
+ for(const s of[-1,1]){octo.add(at(ball(.28,0xffffff),s*.38,1.7,-.82));octo.add(at(ball(.14,0x111111),s*.38,1.68,-1.05))}
+ octo.add(at(cyl(.12,.18,.3,0x4a1466,10),0,1.1,-.85));
+ for(let i=0;i<8;i++){const t=G(),a=i*PI/4;t.position.set(Math.cos(a)*.6,.7,Math.sin(a)*.6);t.rotation.y=-a;for(let j=0;j<4;j++){const p=ball(.2-j*.035,j%2?c:d);p.position.set(.25*j,-.3*j,0);t.add(p)}octo.add(t)}
+ octo.traverse(m=>m.castShadow=true)}
+octo.visible=false;scene.add(octo);
+const inkBall=ball(.45,0x120a1f);inkBall.visible=false;scene.add(inkBall);
+const shark=G();{const g=0x6b7f93;const b=ball(1,g);b.scale.set(.55,.6,1.9);shark.add(b);const bel=ball(.9,0xeef2f5);bel.scale.set(.48,.4,1.7);shark.add(at(bel,0,-.2,-.1));
+ const fin=cone(.35,.9,g,4);shark.add(at(fin,0,.75,.2));const tail=cone(.4,.9,g,4);tail.rotation.x=-PI/2;shark.add(at(tail,0,.1,2.1));const tf=box(.08,1,.4,g);shark.add(at(tf,0,.1,2.5));
+ for(const s of[-1,1]){shark.add(at(ball(.09,0x111111),s*.42,.18,-1.25));const f=box(.9,.06,.4,g);f.rotation.z=s*.4;shark.add(at(f,s*.6,-.2,-.3))}
+ const mouth=box(.5,.1,.05,0x8b0000);shark.add(at(mouth,0,-.12,-1.78));for(let i=0;i<5;i++)shark.add(at(cone(.04,.1,0xffffff,4),-.2+i*.1,-.06,-1.8))
+ shark.traverse(m=>m.castShadow=true)}
+shark.visible=false;scene.add(shark);
+const warn=G();{const d=new THREE.Mesh(new THREE.CircleGeometry(1.05,32),new THREE.MeshBasicMaterial({color:0xff1744,transparent:true,opacity:.45,depthWrite:false}));d.rotation.x=-PI/2;warn.add(d);const r=new THREE.Mesh(new THREE.RingGeometry(1.05,1.25,32),new THREE.MeshBasicMaterial({color:0xff1744,transparent:true,depthWrite:false}));r.rotation.x=-PI/2;r.position.y=.01;warn.add(r);warn.userData.d=d}
+warn.visible=false;scene.add(warn);
+let octT=0,octPhase=0,octK=0,inkT=0,sharkT=0,sharkPhase=0,sharkK=0,sharkLane=1,sharkSide=1,ships=[];
+const SHIPC=[0xd32f2f,0x1565c0,0x2e7d32,0x37474f,0xff8f00];
+function makeShip(){const g=G(),big=R()<.55,c=SHIPC[R()*SHIPC.length|0];
+ if(big){g.add(at(box(4,2,14,c),0,.4,0));g.add(at(box(4.05,.3,14.05,0xffffff),0,1.3,0));const bow=cone(2,3,c,4);bow.rotation.x=-PI/2;bow.rotation.y=PI/4;bow.scale.set(1,1,.7);g.add(at(bow,0,.4,-8.3));
+  g.add(at(box(3.2,2.4,5,0xffffff),0,2.6,2.5));for(let i=0;i<4;i++)g.add(at(box(3.25,.25,.6,0x263238),0,2.9,.8+i*1.1));g.add(at(cyl(.5,.6,2.2,0xffc107,12),0,4.9,3.4));g.add(at(cyl(.52,.52,.5,0x212121,12),0,5.9,3.4));
+  for(let i=0;i<5;i++)g.add(at(box(1.2,1,1.8,[0xe53935,0x1e88e5,0xfdd835,0x43a047][i%4]),i%2?.7:-.7,1.9,-5+i*1.3))}
+ else{g.add(at(box(1.8,.9,5,c),0,.2,0));const bow=cone(.95,1.6,c,4);bow.rotation.x=-PI/2;bow.rotation.y=PI/4;g.add(at(bow,0,.2,-3.3));g.add(at(box(1.4,1.2,1.8,0xffffff),0,1.2,.8));g.add(at(box(1.45,.3,1.85,0x263238),0,1.4,.8));g.add(at(cyl(.05,.05,1.6,0x444444),0,2.6,.8))}
+ const s=R()<.5?-1:1;g.position.set(s*(16+R()*30),-.2,-20-R()*170);g.userData.v=-5+R()*11;if(g.userData.v<0)g.rotation.y=PI;return g}
+function seaReset(){octT=0;octPhase=0;inkT=0;sharkT=10+R()*6;sharkPhase=0;octo.visible=shark.visible=warn.visible=inkBall.visible=false;$('ink').classList.remove('on')}
+function sharkHit(){if(pw.shield>0){pw.shield=0;shake=.35;burst(px,1,0,0x4dd0e1,16,7);toast('המגן הציל אותך מהכריש!');return}gameOver();$('oT').textContent='הכריש תפס אותך!'}
+function splatInk(){const el=$('ink');el.innerHTML=Array.from({length:3+(R()*2|0)},()=>{const w=20+R()*16;return `<i style="width:${w}vmin;height:${w*(.75+R()*.4)}vmin;left:${5+R()*70}%;top:${10+R()*60}%;transform:rotate(${R()*360}deg)"></i>`}).join('');el.classList.add('on');inkT=10;toast('התמנון התיז עליך דיו!')}
+function seaTick(dt,now){
+ octT+=dt;
+ if(octPhase===0&&octT>=180){octPhase=1;octK=0;octT=0;const sd=R()<.5?-1:1;octo.position.set(sd*5.2,-3,-12);octo.rotation.y=sd>0?-.4:.4;octo.visible=true;burst(sd*5.2,0,-12,0x80deea,14,5);toast('תמנון!')}
+ if(octPhase===1){octK+=dt;octo.position.y=Math.min(-.2,-3+octK*3);octo.children.forEach((t,i)=>{if(i>5)t.rotation.z=Math.sin(now/180+i)*.3});
+  if(octK>1.3){octPhase=2;octK=0;inkBall.visible=true;inkBall.position.set(octo.position.x,2.4,-12.8)}}
+ if(octPhase===2){octK+=dt;const k=Math.min(1,octK/.55);inkBall.position.set(octo.position.x*(1-k)+camera.position.x*k,2.4*(1-k)+camera.position.y*k,-12.8*(1-k)+camera.position.z*k);if(k>=1){inkBall.visible=false;splatInk();octPhase=3;octK=0}}
+ if(octPhase===3){octK+=dt;octo.position.y=-.2-octK*3;if(octK>1.2){octo.visible=false;octPhase=0}}
+ if(inkT>0){inkT-=dt;if(inkT<=0)$('ink').classList.remove('on')}
+ sharkT-=dt;
+ if(sharkPhase===0&&sharkT<=0){sharkPhase=1;sharkK=0;sharkLane=lane;warn.position.set(LANES[sharkLane],.04,-2.2);warn.scale.set(1,1,2.6);warn.visible=true;toast('זהירות, כריש!')}
+ if(sharkPhase===1){sharkK+=dt;warn.userData.d.material.opacity=.3+Math.abs(Math.sin(sharkK*9))*.35;if(sharkK>=2){sharkPhase=2;sharkK=0;sharkSide=R()<.5?-1:1;shark.visible=true;burst(LANES[sharkLane],.3,-.5,0x81d4fa,16,6)}}
+ if(sharkPhase===2){sharkK+=dt;const k=sharkK/1.1,x=LANES[sharkLane];shark.position.set(x+sharkSide*(1.6-3.2*k),-1.5+Math.sin(k*PI)*4.6,-.5);shark.rotation.set(0,sharkSide*PI/2,0);shark.rotateX(-(k-.5)*2.4);
+  if(k>.3&&k<.72&&Math.abs(px-x)<1.1&&py<2.8&&mode==='play'){sharkPhase=3;warn.visible=false;sharkHit();return}
+  if(k>=1){sharkPhase=0;shark.visible=false;warn.visible=false;burst(x,.3,-.5,0x81d4fa,16,6);sharkT=12+R()*8}}
+}
 /* state */
 let mode='menu',scr='load',speed=0,dist=0,lane=1,px=0,py=0,vy=0,slideT=0,runCoins=0,gap=0,pw={},anim=0,tipT=0;
 const GRAV=40;
-function startRun(){
+function startRun(){seaReset();
  clearEnts();lane=1;px=0;py=0;vy=0;slideT=0;dist=0;runCoins=0;speed=16;pw={x:1,xt:0,magnet:0,shield:0,jump:0};
  for(let z=-45;z>-130;z-=20+R()*8)spawnRow(z);gap=12;
  mode='play';tipT=4;$('tip').style.opacity=1;show('hud');
 }
-function toHome(){clearEnts();mode='menu';px=0;py=0;vy=0;slideT=0;show('home')}
-function gameOver(){shake=.6;burst(px,py+2.6,0,0xffeb3b,12,5);
+function toHome(){seaReset();clearEnts();mode='menu';px=0;py=0;vy=0;slideT=0;show('home')}
+function gameOver(){$('ink').classList.remove('on');inkT=0;shake=.6;burst(px,py+2.6,0,0xffeb3b,12,5);
  mode='over';const m=Math.floor(dist);S.coins+=runCoins;const rec=m>S.best;if(rec)S.best=m;save();
  $('oM').textContent=m.toLocaleString();$('oC').textContent=runCoins.toLocaleString();
  $('oT').textContent=rec?'שיא חדש!':'נפסלת!';$('oB').textContent=rec?'שברת את השיא שלך':'השיא שלך: '+S.best.toLocaleString()+' מטר';
@@ -510,6 +557,7 @@ function frame(now){
  for(const d of dashes){d.position.z+=dz;if(d.position.z>14)d.position.z-=200}
  for(const o of decor){o.position.z+=dz;if(o.position.z>22)o.position.z-=198}
  for(const o of nears){o.position.z+=dz;if(o.position.z>22)o.position.z-=200}
+ for(const sh of ships){sh.position.z+=dz+sh.userData.v*dt;if(sh.position.z>30){sh.position.z=-200;sh.position.x=(R()<.5?-1:1)*(16+R()*30)}if(sh.position.z<-210)sh.position.z=25}
  for(const c of clouds){c.position.x+=dt*1.2;if(c.position.x>160)c.position.x=-160}
  for(const b of birds){const u=b.userData;u.a+=dt*u.s;b.position.set(Math.cos(u.a)*u.rad,u.h,u.cz+Math.sin(u.a)*u.rad);b.rotation.y=-u.a;const f=Math.sin(now/120+u.cz)*.5;u.l.rotation.z=f;u.r.rotation.z=-f}
  if(water.visible){waveT+=dt;const a=waterG.attributes.position.array,off=(dist+waveT*7)%1000;for(let i=0;i<a.length;i+=3){const x=wBase[i],z=wBase[i+2]-off;a[i+1]=Math.sin(x*.35+waveT*1.6)*.18+Math.cos(z*.3+waveT)*.22}waterG.attributes.position.needsUpdate=true}
@@ -544,6 +592,7 @@ function frame(now){
    if(e.z>14){e.dead=1;scene.remove(e.o)}
   }
   ents=ents.filter(e=>!e.dead);
+  if(S.world==='sea'&&mode==='play')seaTick(dt,now);
   if((hudT-=dt)<=0){hudT=.1;
    $('sc').textContent=Math.floor(dist).toLocaleString();$('rc').textContent=runCoins.toLocaleString();
    const ch=[];if(pw.xt>0)ch.push(['x'+pw.x,pw.xt]);for(const k of['magnet','shield','jump'])if(pw[k]>0)ch.push([k,pw[k]]);

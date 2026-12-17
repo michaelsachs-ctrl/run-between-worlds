@@ -436,7 +436,7 @@ function addOb(type,l,z){
   else{g.add(at(box(1.9,2.8,7,new THREE.MeshLambertMaterial({color:a,transparent:true,opacity:.85})),0,1.4,0));g.add(at(box(2.1,.35,7.2,b),0,2.95,0));for(let i=0;i<6;i++)g.add(at(cone(.12,.5,0xdff1ff,6),-.8+i*.32,.2+(i%2)*.1,-3.55))}
  }
  g.traverse(m=>m.castShadow=true);
- const ent={t:'ob',k:type,x:LANES[l],y:0,z,half:type==='block'?(k==='city'?2.1:3.5):.25,o:g};if(k==='city'&&type==='block'&&cityPhase===2&&R()<.75){ent.v=11+R()*6;g.rotation.y=PI}addEnt(ent);
+ const ent={t:'ob',k:type,x:LANES[l],y:0,z,half:type==='block'?(k==='city'?2.1:3.5):.25,o:g};if(k==='city'&&type==='block'&&(cityPhase===0||cityPhase===2)&&R()<.75){ent.v=11+R()*6;g.rotation.y=PI}addEnt(ent);
 }
 const wpick=o=>{let s=Object.values(o).reduce((a,b)=>a+b,0)*R();for(const[k,v]of Object.entries(o)){if((s-=v)<0)return k}return Object.keys(o)[0]};
 function spawnRow(z){if(ending)return;
@@ -507,7 +507,7 @@ function startStrike(kind,l){const mk=marks.find(m=>!m.visible);if(!mk)return;mk
 function cityHazardsOff(){strikes.forEach(s=>{s.mk.visible=false;if(s.ms)s.ms.visible=false});strikes=[];bolt.visible=false;ghost.visible=false;missiles.forEach(m=>m.visible=false);fstars.forEach(s=>s.visible=false);strips.forEach(m=>m.visible=false);scPhase=0;heatOn=0;$('c').style.filter='';$('heat').classList.remove('on');$('alarm').classList.remove('on')}
 function cityReset(){cityHazardsOff();cityPhase=0;slowT=0;ltT=4;heatT=8;ghT=5;scT=14;msT=4;applyCityPhase(0)}
 function cityTick(dt,dz,now){
- const p=runCoins<300?0:runCoins<900?1:runCoins<1400?3:4;
+ const p=runCoins<300?0:runCoins<900?1:runCoins<1300?2:runCoins<1900?3:4;
  if(p!==cityPhase){cityHazardsOff();cityPhase=p;applyCityPhase(p);ltT=4;heatT=6;ghT=5;scT=13;msT=4;
   if(p===1)setAlarm('הטמפרטורה יורדת!','גשם · זהירות מברקים ושלוליות','gull',3.5);
   if(p===2)setAlarm('השמש יצאה!','זהירות ממכות חום וממכוניות נוסעות','gull',3.5);
@@ -542,7 +542,7 @@ function endTick(dt,dz){
  if(endStage===0){speed=Math.max(0,speed-12*dt);veh.position.z+=dz;if(speed<=.01){speed=0;endStage=1;endK=0;sx0=px}}
  else if(endStage===1){endK=Math.min(1,endK+dt/.8);const k=endK,tx=veh.userData.x,tz=veh.position.z+(endKind==='taxi'?.4:.8),ty=endKind==='taxi'?.6:.9;px=sx0+(tx-sx0)*k;pz=tz*k;py=Math.sin(k*PI)*2.4+ty*k;vy=0;if(k>=1){P.visible=false;endStage=2;endK=0;burst(tx,1.5,tz,0xffd54f,16,5)}}
  else if(endStage===2){endK+=dt;veh.position.z-=endK*22*dt;if(endKind==='boat')veh.position.y=-.35+Math.sin(endK*6)*.08;if(endK>1.1){endStage=3;finishWin()}}}
-function finishWin(){const w=S.world;gameOver();won=1;shake=0;S.done[w]=1;save();$('oT').textContent=w==='city'?'ניצחת את עולם העיר!':'ניצחת את עולם הים!';$('oB').textContent=(w==='city'?'הגעת ל-2,000 מטבעות ונסעת במונית.':'הגעת ל-5,000 מטבעות והפלגת בסירה.')+' העולם מסומן אצלך בוי ✓';confetti()}
+function finishWin(){const w=S.world;gameOver();won=1;shake=0;S.done[w]=1;save();$('oT').textContent=w==='city'?'ניצחת את עולם העיר!':'ניצחת את עולם הים!';$('oB').textContent=(w==='city'?'הגעת ל-2,400 מטבעות ונסעת במונית.':'הגעת ל-5,000 מטבעות והפלגת בסירה.')+' העולם מסומן אצלך בוי ✓';confetti()}
 function endReset(){ending=0;endStage=0;pz=0;P.visible=true;if(veh){scene.remove(veh);veh=null}}
 
 /* sea world: octopus, shark, ships */
@@ -791,7 +791,7 @@ function frame(now){
    if(e.z>14){e.dead=1;scene.remove(e.o)}
   }
   ents=ents.filter(e=>!e.dead);
-  if(mode==='play'&&!ending&&((S.world==='sea'&&runCoins>=5000)||(S.world==='city'&&runCoins>=2000)))startEnding(S.world==='city'?'taxi':'boat');
+  if(mode==='play'&&!ending&&((S.world==='sea'&&runCoins>=5000)||(S.world==='city'&&runCoins>=2400)))startEnding(S.world==='city'?'taxi':'boat');
   if(ending&&mode==='play')endTick(dt,dz);
   if(S.world==='city'&&mode==='play'&&!ending)cityTick(dt,dz,now);
   if(S.world==='sea'&&mode==='play'&&!ending){tsuTick(dt,dz,now);if(mode==='play')seaTick(dt,now);if(mode==='play')poopTick(dt,dz,now)}

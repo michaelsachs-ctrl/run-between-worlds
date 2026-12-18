@@ -50,10 +50,12 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-o
   .sw.dot{width:54px;height:54px;border-radius:50%;border:3px solid #1d1b2e22;align-self:center}
   .buy{background:var(--gold);box-shadow:0 4px 0 #c58e00}
   .muted{color:#6b6880;font-size:14px}
-  .tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
-  .tabs button{flex:none;background:#f3f1fa}
-  .tabs button.on{background:var(--ink);color:#fff}
-  .tabs small{font-weight:500;opacity:.7;margin-inline-start:4px}
+  #shop{min-height:62vh}.locked{margin-top:10px;opacity:.6;filter:grayscale(.5)}
+  .stick{position:sticky;top:-18px;z-index:3;background:#fff;display:flex;flex-direction:column;gap:10px;margin:-18px -16px 0;padding:18px 16px 10px;border-bottom:2px solid #f0edf8}
+  .tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  .tabs button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;font-size:16px;line-height:1.1;background:#f3f1fa;border-bottom:4px solid var(--tc)}
+  .tabs button.on{background:var(--tc);color:#fff}
+  .tabs button i{font-style:normal;font-size:12px;font-weight:500;opacity:.75}
   .lock{background:#f3f1fa;border-radius:16px;padding:18px;text-align:center;margin:0}
   label.f{display:flex;flex-direction:column;gap:6px;font-weight:700}
   input{font:inherit;font-size:18px;padding:12px 14px;border-radius:12px;border:2px solid #d8d5e6;width:100%}
@@ -104,8 +106,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-o
   </div>
 
   <div id="shop" class="scr sheet">
-    <div class="sh"><h2>חנות</h2><span class="pill"><span class="coin"></span><b class="cc">0</b></span><button data-go="home">חזרה</button></div>
-    <div id="sTabs" class="tabs"></div>
+    <div class="stick"><div class="sh"><h2>חנות</h2><span class="pill"><span class="coin"></span><b class="cc">0</b></span><button data-go="home">חזרה</button></div>
+    <div id="sTabs" class="tabs" role="tablist" aria-label="עולמות"></div></div>
     <div id="sList"></div>
   </div>
 
@@ -916,10 +918,9 @@ function makeThumbs(){try{const r2=new THREE.WebGLRenderer({antialias:true,alpha
  S.equip=saved;scene.add(P);P.position.copy(pp);[shieldB.visible,dizzy.visible,gun.visible]=sv;dress();r2.dispose();r2.forceContextLoss&&r2.forceContextLoss()}catch(e){thumbs={}}}
 const timg=it=>thumbs[it.id]?`<img class="th" src="${thumbs[it.id]}" alt="">`:`<div class="sw dot" style="background:${hex(it.color)}"></div>`;
 function renderShop(){
- if(!S.worlds.includes(shopTab))shopTab=S.world;
- $('sTabs').innerHTML=WK.map(k=>`<button class="${k===shopTab?'on':''}" data-tab="${k}">${WORLDS[k].name}${S.worlds.includes(k)?'':'<small>נעול</small>'}</button>`).join('');
+ const TC={city:'#2d7ff9',desert:'#e08a2e',sea:'#0aa0d8',snow:'#7e57c2'};$('sTabs').innerHTML=WK.map(k=>{const n=ITEMS.filter(i=>i.w===k).length,o=ITEMS.filter(i=>i.w===k&&S.items.includes(i.id)).length;return `<button role="tab" aria-selected="${k===shopTab}" class="${k===shopTab?'on':''}" style="--tc:${TC[k]}" data-tab="${k}">${WORLDS[k].name}<i>${S.worlds.includes(k)?o+'/'+n:'נעול'}</i></button>`}).join('');
  const w=WORLDS[shopTab];
- if(!S.worlds.includes(shopTab)){$('sList').innerHTML=`<p class="lock">הבגדים של עולם ה${w.name} ייפתחו כשתקנה את העולם ב־${w.price.toLocaleString()} מטבעות.</p>`;return}
+ if(!S.worlds.includes(shopTab)){$('sList').innerHTML=`<p class="lock">הבגדים של עולם ה${w.name} ייפתחו כשתקנה את העולם ב־${w.price.toLocaleString()} מטבעות.</p><div class="grid locked">`+ITEMS.filter(i=>i.w===shopTab).map(it=>`<div class="card">${timg(it)}<b>${it.name}</b><span class="d">${SLOT[it.slot]}</span><button disabled><span class="coin"></span>${it.price.toLocaleString()}</button></div>`).join('')+'</div>';return}
  $('sList').innerHTML='<div class="grid">'+ITEMS.filter(i=>i.w===shopTab).map(it=>{const own=S.items.includes(it.id),on=S.equip[it.slot]===it.id;
   const btn=own?(on?`<button data-off="${it.slot}">הורד</button>`:`<button data-wear="${it.id}">לבש</button>`):`<button class="buy" data-bi="${it.id}"><span class="coin"></span>${it.price.toLocaleString()}</button>`;
   return `<div class="card ${on?'sel':''}">${timg(it)}<b>${it.name}</b><span class="d">${SLOT[it.slot]}${on?' · לבוש עכשיו':own?' · שלך':''}</span>${btn}</div>`}).join('')+'</div>';
@@ -940,7 +941,7 @@ $('ui').addEventListener('click',e=>{
  if(d.sel){S.world=d.sel;save();buildWorld(S.world);return renderWorlds()}
  if(d.bw){const w=WORLDS[d.bw];if(S.coins<w.price)return toast(`חסרים לך ${(w.price-S.coins).toLocaleString()} מטבעות`);
   S.coins-=w.price;S.worlds.push(d.bw);S.world=d.bw;save();buildWorld(d.bw);show('worlds');return toast(`פתחת את עולם ה${w.name}! בחנות מחכים בגדים חדשים`)}
- if(d.tab){shopTab=d.tab;return renderShop()}
+ if(d.tab){shopTab=d.tab;renderShop();$('shop').scrollTop=0;return}
  if(d.bi){const it=item(d.bi);if(S.coins<it.price)return toast(`חסרים לך ${(it.price-S.coins).toLocaleString()} מטבעות`);
   S.coins-=it.price;S.items.push(it.id);S.equip[it.slot]=it.id;save();dress();show('shop');return toast(`קנית ${it.name}!`)}
  if(d.wear){const it=item(d.wear);S.equip[it.slot]=it.id;save();dress();return renderShop()}

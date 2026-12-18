@@ -68,6 +68,17 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-o
   .lrow b{display:block;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lrow small{color:#55536a}
   .lrow .pts{text-align:left;font-weight:900;font-size:18px}.lrow .pts small{display:block;font-weight:500;font-size:12px}
   .lnote{margin:4px 0 10px;text-align:center;color:#55536a;font-size:14px}
+  .soon{opacity:.95}.soon .badge{position:absolute;top:8px;left:8px;z-index:2;background:#ff4d6d;color:#fff;font-weight:900;font-size:13px;padding:3px 10px;border-radius:99px;box-shadow:0 2px 0 #b71c3c}
+  .volart{position:relative;overflow:hidden;background:linear-gradient(#3b0d0d,#8e2a12 60%,#2b1a14 60%)}
+  .volart .vmt{position:absolute;left:6%;right:6%;bottom:0;height:70%;background:linear-gradient(#4e342e,#2b1a14);clip-path:polygon(42% 0,58% 0,100% 100%,0 100%)}
+  .volart:after{content:'';position:absolute;left:41%;width:18%;top:24%;height:14%;border-radius:50%;background:radial-gradient(#ffea00,#ff6d00 50%,transparent 72%);animation:lg 1s ease-in-out infinite alternate}
+  .volart .vlava{position:absolute;left:43%;width:14%;top:30%;height:42%;background:linear-gradient(#ffea00,#ff6d00 40%,#d50000);clip-path:polygon(30% 0,70% 0,80% 45%,100% 100%,78% 100%,55% 55%,30% 85%,12% 85%,28% 40%);animation:lg 1.2s ease-in-out infinite alternate}
+  @keyframes lg{to{filter:brightness(1.5)}}
+  .volart .vsm{position:absolute;bottom:68%;left:46%;width:18px;height:18px;border-radius:50%;background:#5f5f5f;opacity:0;animation:smk 3s linear infinite}.volart .s2{animation-delay:1s}.volart .s3{animation-delay:2s}
+  @keyframes smk{0%{transform:translate(0,0) scale(.6);opacity:.9}100%{transform:translate(14px,-46px) scale(2.2);opacity:0}}
+  .volart .vsp{position:absolute;bottom:66%;left:49%;width:5px;height:5px;border-radius:50%;background:#ffab00;animation:spk 1.4s ease-out infinite}.volart .p2{animation-delay:.5s;--dx:-18px}.volart .p3{animation-delay:.9s;--dx:20px}
+  @keyframes spk{0%{transform:translate(0,0);opacity:1}100%{transform:translate(var(--dx,10px),-30px);opacity:0}}
+  #bRevive{width:100%;font-size:18px;display:flex;align-items:center;justify-content:center;gap:6px}#bRevive[hidden]{display:none}
   .stick{position:sticky;top:-18px;z-index:3;background:#fff;display:flex;flex-direction:column;gap:10px;margin:-18px -16px 0;padding:18px 16px 10px;border-bottom:2px solid #f0edf8}
   .tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
   .tabs button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;font-size:16px;line-height:1.1;background:#f3f1fa;border-bottom:4px solid var(--tc)}
@@ -195,6 +206,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-o
     <h2 class="center" id="oT">נפסלת!</h2>
     <div class="res"><div><b id="oM">0</b>מטר</div><div><b id="oC">0</b>מטבעות שנאספו</div></div>
     <p class="muted center" id="oB" style="margin:0"></p>
+    <button class="buy" id="bRevive" data-act="revive"></button>
     <div class="two"><button class="big" data-act="again" style="font-size:20px">שוב!</button><button data-act="home">לבית</button></div>
   </div>
 
@@ -698,7 +710,7 @@ function endTick(dt,dz){
  else if(endStage===1){endK=Math.min(1,endK+dt/.8);const k=endK,tx=veh.userData.x,tz=veh.position.z+(endKind==='taxi'?.4:endKind==='camel'?0:endKind==='sled'?1.2:.8),ty=endKind==='taxi'?.6:endKind==='camel'?2.75:endKind==='sled'?1.15:.9;px=sx0+(tx-sx0)*k;pz=tz*k;py=Math.sin(k*PI)*2.4+ty*k;vy=0;if(k>=1){if(endKind==='camel')riding=1;else if(endKind==='sled')riding=2;else P.visible=false;endStage=2;endK=0;burst(tx,1.5,tz,0xffd54f,16,5)}}
  else if(endStage===2&&endKind==='camel'){endK+=dt;veh.position.z-=Math.min(endK,1)*12*dt;pz=veh.position.z;py=2.75;veh.userData.legs.forEach((l,i)=>l.rotation.x=Math.sin(endK*14+i*PI/2)*.5);if(endK>2){endStage=3;finishWin()}}
  else if(endStage===2){endK+=dt;veh.position.z-=endK*22*dt;if(endKind==='boat')veh.position.y=-.35+Math.sin(endK*6)*.08;if(endK>1.1){endStage=3;finishWin()}}}
-function finishWin(){sfx('win');const w=S.world;gameOver();won=1;shake=0;S.done[w]=1;save();$('oT').textContent=w==='city'?'ניצחת את עולם העיר!':w==='desert'?'ניצחת את עולם המדבר!':w==='snow'?'ניצחת את עולם השלג!':'ניצחת את עולם הים!';$('oB').textContent=(w==='city'?'הגעת ל-2,400 מטבעות ונסעת במונית.':w==='desert'?'הבסת את פרעה ורכבת על גמל.':w==='snow'?'לקחת את המתנות מהמכשפה ועפת במזחלת.':'הגעת ל-5,000 מטבעות והפלגת בסירה.')+' העולם מסומן אצלך בוי ✓';confetti()}
+function finishWin(){sfx('win');setTimeout(updateRevive,0);const w=S.world;gameOver();won=1;shake=0;S.done[w]=1;save();$('oT').textContent=w==='city'?'ניצחת את עולם העיר!':w==='desert'?'ניצחת את עולם המדבר!':w==='snow'?'ניצחת את עולם השלג!':'ניצחת את עולם הים!';$('oB').textContent=(w==='city'?'הגעת ל-2,400 מטבעות ונסעת במונית.':w==='desert'?'הבסת את פרעה ורכבת על גמל.':w==='snow'?'לקחת את המתנות מהמכשפה ועפת במזחלת.':'הגעת ל-5,000 מטבעות והפלגת בסירה.')+' העולם מסומן אצלך בוי ✓';confetti()}
 function endReset(){ending=0;endStage=0;pz=0;P.visible=true;riding=0;gunOn=0;gun.visible=false;hipL.rotation.z=hipR.rotation.z=0;if(veh){scene.remove(veh);veh=null}}
 
 /* ===== desert world ===== */
@@ -950,7 +962,14 @@ const GRAV=40;
 let won=0,cT;
 function confetti(){const el=$('conf');el.innerHTML=Array.from({length:150},(_,i)=>`<i style="left:${R()*100}%;background:${['#ff4d6d','#ffc83d','#2d7ff9','#26a69a','#ab47bc','#7cb342'][i%6]};animation-delay:${(R()*1.8).toFixed(2)}s;animation-duration:${(2.6+R()*2).toFixed(2)}s;width:${6+R()*8|0}px"></i>`).join('');el.classList.add('on');clearTimeout(cT);cT=setTimeout(()=>el.classList.remove('on'),7000)}
 function winRun(){gameOver();won=1;shake=0;S.done.sea=1;save();$('oT').textContent='ניצחת את עולם הים!';$('oB').textContent='הגעת ל-5,000 מטבעות. העולם מסומן אצלך בוי ✓';confetti()}
-function startRun(){won=0;desHard=0;snowReset();$('conf').classList.remove('on');seaReset();endReset();cityReset();desReset();
+let revived=0,lastLocal=null;
+const heart='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z" fill="#e53935"/></svg>';
+function updateRevive(){const b=$('bRevive');b.hidden=!!(revived||ending||won);if(b.hidden)return;if(S.coins>=300){b.disabled=false;b.innerHTML=heart+'חזור לחיים · <span class="coin"></span>300'}else{b.disabled=true;b.innerHTML=heart+'חזור לחיים · חסרים '+(300-S.coins).toLocaleString()+' מטבעות'}}
+function revive(){if(revived||won||ending||mode!=='over'||S.coins<300)return;revived=1;S.coins-=300+runCoins;if(lastLocal){const L=S.lb[S.world]||[],i=L.indexOf(lastLocal);if(i>=0)L.splice(i,1);lastLocal=null}save();
+ ents.forEach(e=>{if((e.t==='ob'||e.t==='pud')&&e.z>-35){e.dead=1;scene.remove(e.o)}});ents=ents.filter(e=>!e.dead);
+ cityHazardsOff();desHazardsOff();snowHazardsOff();shark.visible=false;sharkPhase=0;sharkT=10;warn.visible=false;tsuPhase=0;waves.forEach(w=>{w.visible=false;w.userData.hit=0});strips.forEach(m=>m.visible=false);
+ body.rotation.x=0;py=0;vy=0;slideT=0;pw.star=Math.max(pw.star,3);mode='play';show('hud');toast('חזרת לחיים!');sfx('power')}
+function startRun(){won=0;revived=0;lastLocal=null;desHard=0;snowReset();$('conf').classList.remove('on');seaReset();endReset();cityReset();desReset();
  clearEnts();lane=1;px=0;py=0;vy=0;slideT=0;dist=0;runCoins=0;speed=16;pw={x:1,xt:0,magnet:0,shield:0,jump:0,star:0};
  for(let z=-45;z>-130;z-=20+R()*8)spawnRow(z);gap=12;
  mode='play';tipT=4;$('tip').style.opacity=1;show('hud');
@@ -960,7 +979,7 @@ function gameOver(){if(!(ending&&endStage===3))sfx('over');$('bliz').classList.r
  mode='over';const m=Math.floor(dist);S.coins+=runCoins;const rec=m>S.best;if(rec)S.best=m;save();recordScore(m,runCoins);
  $('oM').textContent=m.toLocaleString();$('oC').textContent=runCoins.toLocaleString();
  $('oT').textContent=rec?'שיא חדש!':'נפסלת!';$('oB').textContent=rec?'שברת את השיא שלך':'השיא שלך: '+S.best.toLocaleString()+' מטר';
- show('over');
+ show('over');updateRevive();
 }
 function hit(e){
  if(pw.star>0){scene.remove(e.o);e.dead=1;burst(e.x,1,0,0xffd600,14,6);return}
@@ -1006,7 +1025,7 @@ function renderWorlds(){
  $('wList').innerHTML=WK.map(k=>{const w=WORLDS[k],own=S.worlds.includes(k),sel=S.world===k;
   const btn=sel?'<button disabled>נבחר</button>':own?`<button data-sel="${k}">בחר</button>`:`<button class="buy" data-bw="${k}"><span class="coin"></span>${w.price.toLocaleString()}</button>`;
   const art=k==='snow'?'<div class="sw snowart"><span class="moon"></span><span class="tree"></span>'+[[20,30,'#ff1744'],[28,40,'#ffea00'],[22,50,'#2979ff'],[30,58,'#e040fb']].map(([l,b,c])=>`<span class="orn" style="left:calc(14% + ${l-12}px);bottom:calc(24% + ${b-24}px);background:${c}"></span>`).join('')+'<span class="tstar"></span><svg class="sled" viewBox="0 0 60 20" aria-hidden="true"><g transform="translate(60,0) scale(-1,1)"><g fill="#8d6e63"><rect x="2" y="6" width="9" height="5"/><rect x="9" y="2" width="2" height="4"/><rect x="14" y="6" width="9" height="5"/><rect x="21" y="2" width="2" height="4"/></g><circle cx="11" cy="5" r="1.3" fill="#ff1744"/><rect x="32" y="7" width="18" height="8" rx="2" fill="#c62828"/><rect x="30" y="15" width="24" height="2" fill="#f2c230"/><line x1="23" y1="8" x2="32" y2="10" stroke="#f2c230"/></g></svg></div>':k==='desert'?'<div class="sw desart"><span class="dsun"></span><span class="dn d1"></span><span class="dn d2"></span><svg class="camel" viewBox="0 0 44 30" aria-hidden="true"><g fill="#7a4a22"><ellipse cx="20" cy="15" rx="11" ry="5"/><ellipse cx="19" cy="10" rx="6" ry="4.5"/><path d="M29 13 L34 4 L37 5 L32 15Z"/><ellipse cx="37" cy="5" rx="3.5" ry="2"/><rect class="lg" x="12" y="18" width="2" height="10"/><rect class="lg b" x="16" y="18" width="2" height="10"/><rect class="lg b" x="24" y="18" width="2" height="10"/><rect class="lg" x="28" y="18" width="2" height="10"/><rect x="14" y="8" width="10" height="3" fill="#c62828"/></g></svg></div>':k==='city'?'<div class="sw cityart">'+[[2,16,50,'#f4a261'],[17,14,80,'#8ecae6'],[30,17,45,'#e76f51'],[46,13,72,'#cdb4db'],[58,16,55,'#ffd166'],[73,12,78,'#90be6d'],[84,16,48,'#f28482']].map(([l,w,h,c])=>`<i style="left:${l}%;width:${w}%;height:${h}%;background-color:${c}"></i>`).join('')+'<span class="walk"></span><em class="pp" style="--d:0s;--c:#e53935"></em><em class="pp" style="--d:-2.3s;--c:#1e88e5"></em><em class="pp back" style="--d:-1.1s;--c:#43a047"></em><em class="pp back" style="--d:-4s;--c:#fdd835"></em></div>':k==='sea'?'<div class="sw seaart"><span class="sun"></span><span class="boat"><s></s><i></i><u></u><b></b></span><span class="wv"></span><span class="wv wv2"></span></div>':`<div class="sw" style="background:${w.css}"></div>`;
-  return `<div class="card ${sel?'sel':''}">${S.done[k]?'<span class="done" aria-label="הושלם">✓</span>':''}${art}<b>${w.name}</b><span class="d">${own?w.desc:'נעול · '+w.desc}</span>${btn}</div>`}).join('');
+  return `<div class="card ${sel?'sel':''}">${S.done[k]?'<span class="done" aria-label="הושלם">✓</span>':''}${art}<b>${w.name}</b><span class="d">${own?w.desc:'נעול · '+w.desc}</span>${btn}</div>`}).join('')+'<div class="card soon"><span class="badge">בקרוב</span><div class="sw volart"><span class="vsm s1"></span><span class="vsm s2"></span><span class="vsm s3"></span><span class="vmt"></span><span class="vlava"></span><span class="vsp p1"></span><span class="vsp p2"></span><span class="vsp p3"></span></div><b>הר געש</b><span class="d">לבה, סלעים בוערים ודרקון</span><button disabled><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" style="vertical-align:-3px"><rect x="5" y="10" width="14" height="11" rx="2" fill="currentColor"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.4"/></svg> יוצא בקרוב</button></div>';
 }
 function readAvatar(file,cb){if(!file||!/^image\//.test(file.type))return toast('צריך לבחור תמונה');const url=URL.createObjectURL(file),img=new Image();img.onload=()=>{const c=document.createElement('canvas'),z=160;c.width=c.height=z;const g=c.getContext('2d'),m=Math.min(img.width,img.height);g.drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,z,z);URL.revokeObjectURL(url);cb(c.toDataURL('image/jpeg',.82))};img.onerror=()=>{URL.revokeObjectURL(url);toast('לא הצלחתי לפתוח את התמונה')};img.src=url}
 let pendAv='';
@@ -1020,7 +1039,7 @@ function drawLB(w,list,online){const me=S.pid,TC={city:'#2d7ff9',desert:'#e08a2e
 async function loadLB(w){lbTab=w;drawLB(w,[],true);$('lList').innerHTML='<p class="lnote">טוען שיאים…</p>';
  try{const r=await fetch('/api/scores?w='+w,{cache:'no-store'});if(!r.ok)throw 0;const a=await r.json();if(!Array.isArray(a))throw 0;if(lbTab===w)drawLB(w,a,true)}
  catch(e){if(lbTab===w)drawLB(w,(S.lb[w]||[]).map(x=>Object.assign({id:S.pid,a:''},x)),false)}}
-function recordScore(m,c){const w=S.world;if(m<=0)return;S.lb[w]=(S.lb[w]||[]);S.lb[w].push({n:S.name,m,c});S.lb[w].sort((a,b)=>b.m-a.m);S.lb[w]=S.lb[w].slice(0,10);save();
+function recordScore(m,c){const w=S.world;if(m<=0)return;S.lb[w]=(S.lb[w]||[]);const le={n:S.name,m,c};S.lb[w].push(le);lastLocal=le;S.lb[w].sort((a,b)=>b.m-a.m);S.lb[w]=S.lb[w].slice(0,10);save();
  fetch('/api/scores',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({w,id:S.pid,n:S.name,m,c,a:S.head||''})}).catch(()=>{})}
 function makeHead(){try{const r2=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r2.setSize(96,96);const ts=new THREE.Scene();ts.add(new THREE.HemisphereLight(0xffffff,0x8899aa,1));const dl=new THREE.DirectionalLight(0xffffff,.7);dl.position.set(-2,4,-4);ts.add(dl);const cam=new THREE.PerspectiveCamera(30,1,.1,50);
  const pp=P.position.clone(),sv=[shieldB.visible,dizzy.visible,gun.visible,P.visible];shieldB.visible=dizzy.visible=gun.visible=false;P.visible=true;P.position.set(0,0,0);ts.add(P);cam.position.set(.55,2.45,-2.1);cam.lookAt(0,2.2,0);r2.render(ts,cam);
@@ -1052,6 +1071,7 @@ $('ui').addEventListener('click',e=>{
  if(b.id==='bPause'){if(mode==='play'){mode='pause';show('pause')}return}
  if(d.go)return show(d.go);
  if(d.act==='resume'){mode='play';return show('hud')}
+ if(d.act==='revive')return revive();
  if(d.act==='again')return startRun();
  if(d.act==='home')return toHome();
  if(d.sel){S.world=d.sel;save();buildWorld(S.world);return renderWorlds()}

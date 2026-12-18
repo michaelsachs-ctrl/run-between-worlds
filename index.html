@@ -353,7 +353,7 @@ const torso=at(box(.82,.9,.46,shirtM),0,1.35,0);body.add(torso);
 const shL=at(G(),-.53,1.72,0),shR=at(G(),.53,1.72,0);body.add(shL,shR);
 for(const s of[shL,shR]){s.add(at(box(.24,.5,.26,shirtM),0,-.22,0));s.add(at(box(.22,.34,.24,SKIN),0,-.62,0))}
 body.add(at(box(.62,.6,.58,SKIN),0,2.12,0));
-body.add(at(box(.66,.18,.62,0x3b2414),0,2.46,0));body.add(at(box(.66,.42,.12,0x3b2414),0,2.28,.28));
+const hairT=at(box(.66,.18,.62,0x3b2414),0,2.46,0),hairB=at(box(.66,.42,.12,0x3b2414),0,2.28,.28);body.add(hairT,hairB);
 for(const s of[-1,1]){
  body.add(at(box(.16,.16,.02,0xffffff),s*.14,2.17,-.295));body.add(at(box(.08,.1,.02,0x1d1b2e),s*.12,2.16,-.305));
  body.add(at(box(.16,.04,.02,0x3b2414),s*.14,2.3,-.3));body.add(at(box(.08,.16,.14,SKIN),s*.34,2.12,0));
@@ -378,12 +378,12 @@ function dress(){
  const so=item(S.equip.shoes);shoeM.color.setHex(so?so.color:0xffffff);
  if(so&&so.shape==='bw')shoes.forEach(sv=>{const a=at(box(.36,.07,.48,0xffffff),0,-.06,0),b=at(box(.35,.07,.12,0xffffff),0,.02,-.18),c=at(box(.36,.04,.2,0xffffff),0,.06,.1);sv.add(a,b,c);legX.push(a,b,c)});
  shoes.forEach(s=>{if(so&&so.shape==='flip'){s.scale.set(1.1,.5,2.2);s.position.z=-.4}else{s.scale.set(1,1,1);s.position.z=-.06}});
- const h=item(S.equip.hat);
+ const h=item(S.equip.hat);hairT.visible=hairB.visible=!(h&&h.shape==='rugby');
  if(h){const c=h.color;
   if(h.shape==='cap'){acc.add(at(cyl(.35,.35,.2,c,16),0,2.55,0));acc.add(at(box(.6,.05,.4,c),0,2.47,-.42))}
   if(h.shape==='wide'){acc.add(at(cyl(.32,.35,.32,c,16),0,2.66,0));acc.add(at(cyl(.66,.66,.04,c,20),0,2.5,0));acc.add(at(cyl(.355,.355,.08,0x6d4524,16),0,2.56,0))}
   if(h.shape==='bucket'){acc.add(at(cyl(.3,.38,.3,c,16),0,2.62,0));acc.add(at(cyl(.52,.52,.04,c,20),0,2.48,0))}
-  if(h.shape==='rugby'){const top=new THREE.Mesh(new THREE.SphereGeometry(.41,16,10,0,PI*2,0,PI/2),M(c));top.scale.y=.75;acc.add(at(top,0,2.36,.02));for(let i=0;i<3;i++){const r=box(.06,.04,.8,0x0d47a1);r.rotation.y=i*PI/3;acc.add(at(r,0,2.66,.02))}for(const sd of[-1,1]){acc.add(at(box(.08,.32,.3,c),sd*.36,2.15,.02));acc.add(at(box(.04,.36,.05,0xffffff),sd*.32,1.92,-.12))}acc.add(at(box(.5,.05,.05,0xffffff),0,1.76,-.2));acc.add(at(box(.82,.08,.1,0xffffff),0,2.38,-.36).rotateX(0))}
+  if(h.shape==='rugby'){const top=new THREE.Mesh(new THREE.SphereGeometry(.43,18,10,0,PI*2,0,PI/2),M(c));top.scale.set(1.12,1,1.12);acc.add(at(top,0,2.24,.02));acc.add(at(new THREE.Mesh(new THREE.CylinderGeometry(.49,.49,.07,20,1,true),M(0xffffff)),0,2.27,.02));for(let i=0;i<3;i++){const r=box(.05,.03,.5,0x0d47a1);r.rotation.y=i*PI/3;acc.add(at(r,0,2.655,.02))}for(const sd of[-1,1]){acc.add(at(box(.1,.34,.32,c),sd*.37,2.12,.02));acc.add(at(box(.04,.3,.05,0xffffff),sd*.33,1.92,-.14))}acc.add(at(box(.36,.05,.06,0xffffff),0,1.8,-.2))}
   if(h.shape==='beanie'){acc.add(at(cyl(.37,.37,.34,c,16),0,2.58,0));acc.add(at(cyl(.39,.39,.1,0xffffff,16),0,2.44,0));acc.add(at(ball(.13,0xffffff),0,2.8,0))}
  }
  const gl=item(S.equip.glasses);

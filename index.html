@@ -281,6 +281,16 @@ function osc(f,t,d,type='square',v=.2,dest,f2,att=.005){const c=AU.ctx,o=c.creat
 function nz(t,d,v=.2,ff=3000,ft='bandpass',dest,ff2,q=1){const c=AU.ctx,s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=AU.nb;f.type=ft;f.frequency.setValueAtTime(ff,t);if(ff2)f.frequency.exponentialRampToValueAtTime(ff2,t+d);f.Q.value=q;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+d);s.connect(f);f.connect(g);g.connect(dest||AU.sfx);s.start(t,Math.random()*.5);s.stop(t+d+.05)}
 const SFXGAP={coin:.045,splash:.25,lane:.05,poof:.3,bell:.5,alarm:.8};
 function swell(t,dest){const c=AU.ctx,s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=AU.nb;s.loop=true;f.type='lowpass';f.frequency.setValueAtTime(350,t);f.frequency.linearRampToValueAtTime(900,t+2);f.frequency.linearRampToValueAtTime(300,t+5);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.16,t+2);g.gain.linearRampToValueAtTime(0,t+5.5);s.connect(f);f.connect(g);g.connect(dest);s.start(t);s.stop(t+5.6)}
+function woof(t,v,p){const c=AU.ctx,o=c.createOscillator(),o2=c.createOscillator(),g=c.createGain(),f1=c.createBiquadFilter(),f2=c.createBiquadFilter(),f3=c.createBiquadFilter(),lfo=c.createOscillator(),lg=c.createGain();
+ o.type='sawtooth';o.frequency.setValueAtTime(360*p,t);o.frequency.linearRampToValueAtTime(640*p,t+.035);o.frequency.exponentialRampToValueAtTime(280*p,t+.17);
+ o2.type='square';o2.frequency.setValueAtTime(180*p,t);o2.frequency.exponentialRampToValueAtTime(140*p,t+.17);
+ lfo.frequency.value=38;lg.gain.value=25;lfo.connect(lg);lg.connect(o.frequency);
+ f1.type='bandpass';f1.frequency.setValueAtTime(700,t);f1.frequency.linearRampToValueAtTime(1100,t+.04);f1.frequency.linearRampToValueAtTime(650,t+.17);f1.Q.value=2.5;
+ f2.type='bandpass';f2.frequency.value=2300;f2.Q.value=4;f3.type='lowpass';f3.frequency.value=3500;
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(v*.45,t+.08);g.gain.exponentialRampToValueAtTime(.001,t+.21);
+ o.connect(f1);o.connect(f2);o2.connect(f1);f1.connect(f3);f2.connect(f3);f3.connect(g);g.connect(AU.sfx);
+ nz(t,.07,v*.5,1600,'bandpass',null,700,1.2);
+ for(const x of[o,o2,lfo]){x.start(t);x.stop(t+.25)}}
 function sfx(n){if(!AU.ctx||S.mute)return;const t=AU.ctx.currentTime;if(SFXGAP[n]&&t-(AU.last[n]||0)<SFXGAP[n])return;AU.last[n]=t;
  switch(n){
   case 'coin':osc(988,t,.08,'square',.12);osc(1319,t+.06,.14,'square',.12);break;
@@ -304,7 +314,7 @@ function sfx(n){if(!AU.ctx||S.mute)return;const t=AU.ctx.currentTime;if(SFXGAP[n
   case 'buy':osc(1319,t,.1,'square',.12);osc(1760,t+.08,.3,'square',.12);nz(t+.05,.12,.1,8000,'highpass');break;
   case 'click':osc(700,t,.05,'square',.06);break;
   case 'swoosh':nz(t,.6,.25,400,'bandpass',null,3000,1.5);break;
-  case 'bark':for(let i=0;i<2;i++){const tt=t+i*.18;osc(520,tt,.11,'square',.16,null,260);nz(tt,.1,.2,900,'bandpass',null,500,2)}break;
+  case 'bark':woof(t,.55,1);woof(t+.24,.45,.92);break;
   case 'shot':osc(1400,t,.18,'square',.1,null,300);break;
   case 'roar':nz(t,.8,.35,300,'bandpass',null,150,3);osc(90,t,.8,'sawtooth',.15,null,60);break;
  }}
@@ -1006,7 +1016,7 @@ function hit(e){
  gameOver();
 }
 function jump(){if(mode!=='play'||ending)return;if(py<=0.01){vy=pw.jump>0?22:14;slideT=0;sfx(pw.jump>0?'sjump':'jump')}}
-function slide(){if(mode!=='play'||ending)return;slideT=.75;sfx('slide');if(dog.visible){sfx('bark');barkT=.45}if(py>0)vy=-26}
+function slide(){if(mode!=='play'||ending)return;slideT=.75;if(dog.visible){sfx('bark');barkT=.5}else sfx('slide');if(py>0)vy=-26}
 function move(d){if(mode!=='play'||ending)return;const nl=Math.max(0,Math.min(2,lane+d));if(nl!==lane)sfx('lane');lane=nl}
 
 /* input */

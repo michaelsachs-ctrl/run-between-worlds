@@ -182,12 +182,13 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-o
 {
 const $=i=>document.getElementById(i),R=Math.random,PI=Math.PI;
 const LANES=[-2.2,0,2.2];
-const SLOT={hat:'כובע',glasses:'משקפיים',shirt:'חולצה',shoes:'נעליים'};
+const SLOT={hat:'כובע',glasses:'משקפיים',shirt:'חולצה',pants:'מכנסיים',shoes:'נעליים'};
 const ITEMS=[
- {id:'c_shirt',w:'city',slot:'shirt',name:'חולצת רחוב',price:150,color:0x2f80ed},
- {id:'c_cap',w:'city',slot:'hat',name:'כובע מצחייה',price:200,color:0xe53935,shape:'cap'},
- {id:'c_glasses',w:'city',slot:'glasses',name:'משקפי שמש',price:250,color:0x111111,shape:'shades'},
- {id:'c_shoes',w:'city',slot:'shoes',name:'נעלי ספורט',price:150,color:0x9be22d},
+ {id:'c_ny',w:'city',slot:'shirt',name:'חולצת NEW YORK',price:750,color:0xffffff,shape:'ny'},
+ {id:'c_bball',w:'city',slot:'pants',name:'מכנסי כדורסל',price:700,color:0xc62828,shape:'shorts'},
+ {id:'c_snk',w:'city',slot:'shoes',name:'נעלי ספורט שחור-לבן',price:500,color:0x111111,shape:'bw'},
+ {id:'c_rug',w:'city',slot:'hat',name:'כובע רוגבי',price:600,color:0x1565c0,shape:'rugby'},
+ {id:'c_cool',w:'city',slot:'glasses',name:'משקפי המגניבים',price:675,color:0x111111,shape:'pixel'},
  {id:'d_shirt',w:'desert',slot:'shirt',name:'חולצת ספארי',price:300,color:0xc8a165},
  {id:'d_hat',w:'desert',slot:'hat',name:'כובע מדבר',price:350,color:0xe3c58a,shape:'wide'},
  {id:'d_glasses',w:'desert',slot:'glasses',name:'משקפי סופת חול',price:400,color:0xff9800,shape:'goggles'},
@@ -213,7 +214,7 @@ const hex=c=>'#'+c.toString(16).padStart(6,'0');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 
 /* save */
-const def=()=>({name:'',coins:0,best:0,worlds:['city'],world:'city',items:[],equip:{hat:null,glasses:null,shirt:null,shoes:null},done:{}});
+const def=()=>({name:'',coins:0,best:0,worlds:['city'],world:'city',items:[],equip:{hat:null,glasses:null,shirt:null,pants:null,shoes:null},done:{}});
 let S=def();
 const save=()=>{try{localStorage.setItem('worldrun',JSON.stringify(S))}catch(e){}};
 const loadSaved=()=>{try{return JSON.parse(localStorage.getItem('worldrun')||'null')}catch(e){return null}};
@@ -344,7 +345,10 @@ const SKIN=0xf1c27d,PANTS=0x2c3e8f;
 const shirtM=new THREE.MeshLambertMaterial({color:0xff4d6d}),shoeM=new THREE.MeshLambertMaterial({color:0xffffff});
 const hipL=at(G(),-.2,.9,0),hipR=at(G(),.2,.9,0);body.add(hipL,hipR);
 const shoes=[];
-for(const h of[hipL,hipR]){h.add(at(box(.3,.8,.32,PANTS),0,-.4,0));const s=at(box(.34,.16,.46,shoeM),0,-.82,-.06);h.add(s);shoes.push(s)}
+const pantsM=new THREE.MeshLambertMaterial({color:PANTS});let legX=[];
+const nyC=document.createElement('canvas');nyC.width=128;nyC.height=128;{const g=nyC.getContext('2d');g.fillStyle='#ffffff';g.fillRect(0,0,128,128);const bl=[[6,22,40],[26,16,62],[40,20,48],[58,12,74],[68,20,54],[86,18,66],[102,20,44]];g.fillStyle='#1d2b4f';bl.forEach(([x,w,h])=>g.fillRect(x,118-h,w,h));g.fillRect(62,30,4,16);g.fillStyle='#ffd54f';bl.forEach(([x,w,h])=>{for(let y=122-h;y<114;y+=7)for(let xx=x+3;xx<x+w-3;xx+=6)g.fillRect(xx,y,3,3)});g.fillStyle='#1d2b4f';g.fillRect(0,118,128,10);g.font='900 21px Arial,sans-serif';g.textAlign='center';g.fillStyle='#e53935';g.fillText('NEW YORK',64,26)}
+const nyM=new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(nyC)});
+for(const h of[hipL,hipR]){h.add(at(box(.3,.8,.32,pantsM),0,-.4,0));const s=at(box(.34,.16,.46,shoeM),0,-.82,-.06);h.add(s);shoes.push(s)}
 const torso=at(box(.82,.9,.46,shirtM),0,1.35,0);body.add(torso);
 const shL=at(G(),-.53,1.72,0),shR=at(G(),.53,1.72,0);body.add(shL,shR);
 for(const s of[shL,shR]){s.add(at(box(.24,.5,.26,shirtM),0,-.22,0));s.add(at(box(.22,.34,.24,SKIN),0,-.62,0))}
@@ -366,20 +370,26 @@ const blob=new THREE.Mesh(new THREE.CircleGeometry(.6,20),new THREE.MeshBasicMat
 const item=id=>ITEMS.find(i=>i.id===id);
 function dress(){
  acc.clear();
- const sh=item(S.equip.shirt);shirtM.color.setHex(sh?sh.color:0xff4d6d);
+ const sh=item(S.equip.shirt);shirtM.color.setHex(sh?sh.color:0xff4d6d);torso.material=sh&&sh.shape==='ny'?[shirtM,shirtM,shirtM,shirtM,nyM,nyM]:shirtM;
+ legX.forEach(m=>m.parent&&m.parent.remove(m));legX=[];
+ const pa=item(S.equip.pants);pantsM.color.setHex(pa&&pa.shape==='shorts'?SKIN:PANTS);
+ if(pa&&pa.shape==='shorts')[hipL,hipR].forEach((hp,i)=>{const sd=i?1:-1;const a=at(box(.37,.46,.38,pa.color),0,-.2,0),b=at(box(.03,.46,.39,0xffffff),sd*.18,-.2,0),c=at(box(.38,.06,.39,0xffffff),0,-.42,0);hp.add(a,b,c);legX.push(a,b,c)});
  torso.scale.set(...(sh&&sh.shape==='coat'?[1.1,1.06,1.15]:[1,1,1]));
  const so=item(S.equip.shoes);shoeM.color.setHex(so?so.color:0xffffff);
+ if(so&&so.shape==='bw')shoes.forEach(sv=>{const a=at(box(.36,.07,.48,0xffffff),0,-.06,0),b=at(box(.35,.07,.12,0xffffff),0,.02,-.18),c=at(box(.36,.04,.2,0xffffff),0,.06,.1);sv.add(a,b,c);legX.push(a,b,c)});
  shoes.forEach(s=>{if(so&&so.shape==='flip'){s.scale.set(1.1,.5,2.2);s.position.z=-.4}else{s.scale.set(1,1,1);s.position.z=-.06}});
  const h=item(S.equip.hat);
  if(h){const c=h.color;
   if(h.shape==='cap'){acc.add(at(cyl(.35,.35,.2,c,16),0,2.55,0));acc.add(at(box(.6,.05,.4,c),0,2.47,-.42))}
   if(h.shape==='wide'){acc.add(at(cyl(.32,.35,.32,c,16),0,2.66,0));acc.add(at(cyl(.66,.66,.04,c,20),0,2.5,0));acc.add(at(cyl(.355,.355,.08,0x6d4524,16),0,2.56,0))}
   if(h.shape==='bucket'){acc.add(at(cyl(.3,.38,.3,c,16),0,2.62,0));acc.add(at(cyl(.52,.52,.04,c,20),0,2.48,0))}
+  if(h.shape==='rugby'){const top=new THREE.Mesh(new THREE.SphereGeometry(.41,16,10,0,PI*2,0,PI/2),M(c));top.scale.y=.75;acc.add(at(top,0,2.36,.02));for(let i=0;i<3;i++){const r=box(.06,.04,.8,0x0d47a1);r.rotation.y=i*PI/3;acc.add(at(r,0,2.66,.02))}for(const sd of[-1,1]){acc.add(at(box(.08,.32,.3,c),sd*.36,2.15,.02));acc.add(at(box(.04,.36,.05,0xffffff),sd*.32,1.92,-.12))}acc.add(at(box(.5,.05,.05,0xffffff),0,1.76,-.2));acc.add(at(box(.82,.08,.1,0xffffff),0,2.38,-.36).rotateX(0))}
   if(h.shape==='beanie'){acc.add(at(cyl(.37,.37,.34,c,16),0,2.58,0));acc.add(at(cyl(.39,.39,.1,0xffffff,16),0,2.44,0));acc.add(at(ball(.13,0xffffff),0,2.8,0))}
  }
  const gl=item(S.equip.glasses);
  if(gl){const c=gl.color;
   if(gl.shape==='shades'){acc.add(at(box(.24,.14,.04,c),-.14,2.17,-.31));acc.add(at(box(.24,.14,.04,c),.14,2.17,-.31));acc.add(at(box(.64,.04,.04,c),0,2.21,-.31))}
+  if(gl.shape==='pixel'){const P=(x,y,w=.06,h=.06,cc=c)=>acc.add(at(box(w,h,.04,cc),x,y,-.33));P(0,2.24,.68,.06);for(const sd of[-1,1]){P(sd*.18,2.18,.26,.07);P(sd*.18,2.12,.2,.06);P(sd*.2,2.07,.12,.05);P(sd*.12+.0,2.19,.05,.03,0xffffff);P(sd*.08,2.14,.04,.03,0xffffff)}}
   if(gl.shape==='goggles'){acc.add(at(box(.6,.22,.08,c),0,2.18,-.32));acc.add(at(box(.67,.08,.6,0x333333),0,2.18,0))}
   if(gl.shape==='mask'){acc.add(at(box(.52,.3,.1,new THREE.MeshLambertMaterial({color:c,transparent:true,opacity:.75})),0,2.14,-.34));acc.add(at(box(.67,.07,.6,0x333333),0,2.18,0));acc.add(at(cyl(.04,.04,.7,0xffeb3b),.37,2.4,-.1))}
  }
@@ -1000,7 +1010,7 @@ function frame(now){
  blob.position.set(px,.03,0);const bs=Math.max(.4,1-py*.12);blob.scale.set(bs,bs,bs);
  /* camera */
  const menu=MENU.includes(scr);
- if(menu){const sheet=scr!=='home';tp.set(2.6,2.6,-5.6);tl.set(0,sheet?-.7:.9,0)}
+ if(menu){const sheet=scr!=='home';tp.set(3,2.9,-6.4);tl.set(0,sheet?-.45:.9,0)}
  else{tp.set(px*.6,4.6+py*.35,8.2);tl.set(px*.4,1.3+py*.3,-8)}
  const k=Math.min(1,dt*(menu?3:8));camPos.lerp(tp,k);camLook.lerp(tl,k);
  camera.position.copy(camPos);if(shake>0){shake=Math.max(0,shake-dt);camera.position.x+=(R()-.5)*shake;camera.position.y+=(R()-.5)*shake}camera.lookAt(camLook);
@@ -1010,7 +1020,7 @@ function frame(now){
 /* boot */
 function boot(d){
  S=Object.assign(def(),loadSaved()||{},(d&&d.S)||{});
- S.equip=Object.assign(def().equip,S.equip||{});S.done=S.done||{};
+ S.equip=Object.assign(def().equip,S.equip||{});S.done=S.done||{};for(const k in S.equip)if(S.equip[k]&&!item(S.equip[k]))S.equip[k]=null;
  if(!WORLDS[S.world]||!S.worlds.includes(S.world))S.world='city';
  shopTab=S.world;buildWorld(S.world);dress();resize();
  show(S.name?'home':'nameScr');

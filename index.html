@@ -151,7 +151,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-o
     <form id="pName" class="namerow" autocomplete="off"><input id="pNameIn" maxlength="14" aria-label="שם השחקן"><button>שמור שם</button></form>
     <div class="stats"><div><b class="cc">0</b><span>מטבעות</span></div><div><b id="pBest">0</b><span>שיא (מטר)</span></div><div><b id="pW">1/4</b><span>עולמות</span></div></div>
     <div id="pSlots"></div>
-    <form id="gForm" class="gift" autocomplete="off"><h3>קוד מתנה</h3><div class="namerow"><input id="gIn" maxlength="24" placeholder="הקלד קוד" aria-label="קוד מתנה" dir="ltr"><button>הפעל</button></div></form>
+    <form id="gForm" class="gift" autocomplete="off"><h3>קוד מתנה</h3><div class="namerow"><input id="gIn" maxlength="24" placeholder="הקלד קוד (באנגלית)" aria-label="קוד מתנה" dir="ltr"><button>הפעל</button></div></form>
   </div>
 
   <style>
@@ -1106,7 +1106,7 @@ $('ui').addEventListener('click',e=>{
 });
 const GIFTS=[{id:'g1',h:'a2deef0f1e991c95090e6d26110de60f39ea920d3837be3ee69cfc461cc50794',n:'יונתןהמלך123',c:20000}];
 async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('')}
-$('gForm').addEventListener('submit',async e=>{e.preventDefault();const code=$('gIn').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(!code)return toast('הקלד קוד');let hh='';try{hh=await sha(code)}catch(err){return toast('אי אפשר לבדוק קודים כאן')}
+$('gForm').addEventListener('submit',async e=>{e.preventDefault();const HEB={'ק':'E','ר':'R','א':'T','ט':'Y','ו':'U','ן':'I','ם':'O','פ':'P','ש':'A','ד':'S','ג':'D','כ':'F','ע':'G','י':'H','ח':'J','ל':'K','ך':'L','ז':'Z','ס':'X','ב':'C','ה':'V','נ':'B','מ':'N','צ':'M','/':'Q',"'":'W'};const code=[...$('gIn').value].map(ch=>HEB[ch]||ch).join('').toUpperCase().replace(/[^A-Z0-9]/g,'');if(!code)return toast('הקלד קוד');let hh='';try{hh=await sha(code)}catch(err){return toast('אי אפשר לבדוק קודים כאן')}
  const g=GIFTS.find(x=>x.h===hh);if(!g)return toast('הקוד לא נכון');S.gifts=S.gifts||[];if(S.gifts.includes(g.id))return toast('כבר השתמשת בקוד הזה');if(g.n&&S.name.replace(/\s/g,'')!==g.n.replace(/\s/g,''))return toast('הקוד הזה שייך לשחקן אחר');
  S.gifts.push(g.id);S.coins+=g.c;save();$('gIn').value='';document.querySelectorAll('.cc').forEach(x=>x.textContent=S.coins.toLocaleString());sfx('coin50');confetti();toast('קיבלת '+g.c.toLocaleString()+' מטבעות!')});
 $('avIn').addEventListener('change',e=>readAvatar(e.target.files[0],u=>{pendAv=u;setAvImg('avPrev',u)}));

@@ -79,6 +79,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-o
   .volart .vsp{position:absolute;bottom:66%;left:49%;width:5px;height:5px;border-radius:50%;background:#ffab00;animation:spk 1.4s ease-out infinite}.volart .p2{animation-delay:.5s;--dx:-18px}.volart .p3{animation-delay:.9s;--dx:20px}
   @keyframes spk{0%{transform:translate(0,0);opacity:1}100%{transform:translate(var(--dx,10px),-30px);opacity:0}}
   #bRevive{width:100%;font-size:18px;display:flex;align-items:center;justify-content:center;gap:6px}#bRevive[hidden]{display:none}
+  .gift h3{margin:8px 0 6px;font-size:16px}.gift input{text-transform:uppercase;letter-spacing:.08em}
   .stick{position:sticky;top:-18px;z-index:3;background:#fff;display:flex;flex-direction:column;gap:10px;margin:-18px -16px 0;padding:18px 16px 10px;border-bottom:2px solid #f0edf8}
   .tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}#sTabs{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}#sTabs button{font-size:14px;padding:8px 2px}
   .tabs button.ultra{background:linear-gradient(135deg,#ff4d6d,#ffc83d 50%,#7c4dff);color:#fff;text-shadow:0 1px 2px #0006;border-bottom-color:#4a148c}.tabs button.ultra,.tabs button.ultra.on{background:linear-gradient(135deg,#ff4d6d,#ffc83d 50%,#7c4dff);color:#fff}.tabs button.ultra.on{box-shadow:0 0 0 3px #1d1b2e inset}
@@ -150,6 +151,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-o
     <form id="pName" class="namerow" autocomplete="off"><input id="pNameIn" maxlength="14" aria-label="שם השחקן"><button>שמור שם</button></form>
     <div class="stats"><div><b class="cc">0</b><span>מטבעות</span></div><div><b id="pBest">0</b><span>שיא (מטר)</span></div><div><b id="pW">1/4</b><span>עולמות</span></div></div>
     <div id="pSlots"></div>
+    <form id="gForm" class="gift" autocomplete="off"><h3>קוד מתנה</h3><div class="namerow"><input id="gIn" maxlength="24" placeholder="הקלד קוד" aria-label="קוד מתנה" dir="ltr"><button>הפעל</button></div></form>
   </div>
 
   <style>
@@ -1102,6 +1104,11 @@ $('ui').addEventListener('click',e=>{
  if(d.off){S.equip[d.off]=null;save();dress();makeHead();return renderShop()}
  if(d.eq!==undefined){const[s,id]=d.eq.split(':');S.equip[s]=id||null;save();dress();makeHead();return renderProfile()}
 });
+const GIFTS=[{id:'g1',h:'aa9746cda21279d8331897898e91db30ef1341d213cb436533f275303801f267',n:'יונתןהמלך123',c:20000}];
+async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('')}
+$('gForm').addEventListener('submit',async e=>{e.preventDefault();const code=$('gIn').value.trim().toUpperCase();if(!code)return toast('הקלד קוד');let hh='';try{hh=await sha(code)}catch(err){return toast('אי אפשר לבדוק קודים כאן')}
+ const g=GIFTS.find(x=>x.h===hh);if(!g)return toast('הקוד לא נכון');S.gifts=S.gifts||[];if(S.gifts.includes(g.id))return toast('כבר השתמשת בקוד הזה');if(g.n&&S.name!==g.n)return toast('הקוד הזה שייך לשחקן אחר');
+ S.gifts.push(g.id);S.coins+=g.c;save();$('gIn').value='';document.querySelectorAll('.cc').forEach(x=>x.textContent=S.coins.toLocaleString());sfx('coin50');confetti();toast('קיבלת '+g.c.toLocaleString()+' מטבעות!')});
 $('avIn').addEventListener('change',e=>readAvatar(e.target.files[0],u=>{pendAv=u;setAvImg('avPrev',u)}));
 $('avIn2').addEventListener('change',e=>readAvatar(e.target.files[0],u=>{S.avatar=u;save();setAvImg('pAv',u);toast('התמונה עודכנה')}));
 $('nameScr').addEventListener('submit',e=>{e.preventDefault();const n=$('nameIn').value.trim();if(!pendAv)return toast('בחר תמונת פרופיל מהגלריה');if(!n)return toast('כתוב שם כדי להתחיל');S.name=n;S.avatar=pendAv;save();show('home')});

@@ -1104,10 +1104,10 @@ $('ui').addEventListener('click',e=>{
  if(d.off){S.equip[d.off]=null;save();dress();makeHead();return renderShop()}
  if(d.eq!==undefined){const[s,id]=d.eq.split(':');S.equip[s]=id||null;save();dress();makeHead();return renderProfile()}
 });
-const GIFTS=[{id:'g1',h:'aa9746cda21279d8331897898e91db30ef1341d213cb436533f275303801f267',n:'יונתןהמלך123',c:20000}];
+const GIFTS=[{id:'g1',h:'a2deef0f1e991c95090e6d26110de60f39ea920d3837be3ee69cfc461cc50794',n:'יונתןהמלך123',c:20000}];
 async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('')}
-$('gForm').addEventListener('submit',async e=>{e.preventDefault();const code=$('gIn').value.trim().toUpperCase();if(!code)return toast('הקלד קוד');let hh='';try{hh=await sha(code)}catch(err){return toast('אי אפשר לבדוק קודים כאן')}
- const g=GIFTS.find(x=>x.h===hh);if(!g)return toast('הקוד לא נכון');S.gifts=S.gifts||[];if(S.gifts.includes(g.id))return toast('כבר השתמשת בקוד הזה');if(g.n&&S.name!==g.n)return toast('הקוד הזה שייך לשחקן אחר');
+$('gForm').addEventListener('submit',async e=>{e.preventDefault();const code=$('gIn').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(!code)return toast('הקלד קוד');let hh='';try{hh=await sha(code)}catch(err){return toast('אי אפשר לבדוק קודים כאן')}
+ const g=GIFTS.find(x=>x.h===hh);if(!g)return toast('הקוד לא נכון');S.gifts=S.gifts||[];if(S.gifts.includes(g.id))return toast('כבר השתמשת בקוד הזה');if(g.n&&S.name.replace(/\s/g,'')!==g.n.replace(/\s/g,''))return toast('הקוד הזה שייך לשחקן אחר');
  S.gifts.push(g.id);S.coins+=g.c;save();$('gIn').value='';document.querySelectorAll('.cc').forEach(x=>x.textContent=S.coins.toLocaleString());sfx('coin50');confetti();toast('קיבלת '+g.c.toLocaleString()+' מטבעות!')});
 $('avIn').addEventListener('change',e=>readAvatar(e.target.files[0],u=>{pendAv=u;setAvImg('avPrev',u)}));
 $('avIn2').addEventListener('change',e=>readAvatar(e.target.files[0],u=>{S.avatar=u;save();setAvImg('pAv',u);toast('התמונה עודכנה')}));

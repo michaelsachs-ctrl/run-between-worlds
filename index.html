@@ -193,10 +193,10 @@ const ITEMS=[
  {id:'d_nemes',w:'desert',slot:'hat',name:'כיסוי ראש מצרי',price:1050,color:0xf2c230,shape:'nemes'},
  {id:'d_boots',w:'desert',slot:'shoes',name:'מגפיים',price:800,color:0x6d4c2b,shape:'boots'},
  {id:'d_neck',w:'desert',slot:'neck',name:'שרשרת מצרית',price:950,color:0xf2c230,shape:'collar'},
- {id:'s_shirt',w:'sea',slot:'shirt',name:'חולצת גלישה',price:450,color:0x00bcd4},
- {id:'s_hat',w:'sea',slot:'hat',name:'כובע דייגים',price:500,color:0xffeb3b,shape:'bucket'},
- {id:'s_glasses',w:'sea',slot:'glasses',name:'מסכת צלילה',price:550,color:0x26c6da,shape:'mask'},
- {id:'s_shoes',w:'sea',slot:'shoes',name:'סנפירים',price:450,color:0xff5722,shape:'flip'},
+ {id:'s_shark',w:'sea',slot:'shirt',name:'חולצת כריש',price:1250,color:0x8fd8f7,shape:'shark'},
+ {id:'s_swim',w:'sea',slot:'pants',name:'מכנסי ים עם דגים',price:1200,color:0x1565c0,shape:'fish'},
+ {id:'s_flip',w:'sea',slot:'shoes',name:'כפכפים',price:1000,color:0xff7043,shape:'flipflop'},
+ {id:'s_gog',w:'sea',slot:'glasses',name:'משקפות שחייה',price:950,color:0x00bcd4,shape:'swim'},
  {id:'w_shirt',w:'snow',slot:'shirt',name:'מעיל חורף',price:600,color:0xd32f2f,shape:'coat'},
  {id:'w_hat',w:'snow',slot:'hat',name:'כובע צמר',price:650,color:0x1e88e5,shape:'beanie'},
  {id:'w_glasses',w:'snow',slot:'glasses',name:'משקפי סקי',price:700,color:0x7e57c2,shape:'goggles'},
@@ -350,6 +350,10 @@ const nyC=document.createElement('canvas');nyC.width=128;nyC.height=128;{const g
 const nyM=new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(nyC)});
 const cmC=document.createElement('canvas');cmC.width=128;cmC.height=128;{const g=cmC.getContext('2d');g.fillStyle='#d9b88f';g.fillRect(0,0,128,128);g.fillStyle='#f6c453';g.beginPath();g.arc(96,34,14,0,7);g.fill();g.fillStyle='#c49a62';g.beginPath();g.ellipse(64,122,80,22,0,0,7);g.fill();g.fillStyle='#6d4524';g.beginPath();g.ellipse(58,72,26,13,0,0,7);g.fill();g.beginPath();g.ellipse(54,58,13,11,0,0,7);g.fill();g.beginPath();g.moveTo(78,70);g.lineTo(92,44);g.lineTo(99,46);g.lineTo(88,74);g.fill();g.beginPath();g.ellipse(98,44,9,5,0,0,7);g.fill();g.fillRect(36,78,6,30);g.fillRect(48,80,6,28);g.fillRect(64,80,6,28);g.fillRect(74,78,6,30);g.fillStyle='#c62828';g.fillRect(44,52,20,6)}
 const cmM=new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(cmC)});
+const skC=document.createElement('canvas');skC.width=128;skC.height=128;{const g=skC.getContext('2d');g.fillStyle='#8fd8f7';g.fillRect(0,0,128,128);g.fillStyle='#4fc3f7';for(let x=0;x<128;x+=16){g.beginPath();g.arc(x+8,112,8,PI,0);g.fill()}g.fillStyle='#607d8b';g.beginPath();g.ellipse(62,66,40,22,0,0,7);g.fill();g.beginPath();g.moveTo(54,46);g.lineTo(66,22);g.lineTo(76,48);g.fill();g.beginPath();g.moveTo(98,66);g.lineTo(122,48);g.lineTo(116,68);g.lineTo(122,88);g.fill();g.fillStyle='#eceff1';g.beginPath();g.ellipse(58,76,30,10,0,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(42,58,7,0,7);g.fill();g.fillStyle='#111';g.beginPath();g.arc(43,58,3.5,0,7);g.fill();g.strokeStyle='#111';g.lineWidth=3;g.beginPath();g.arc(46,72,13,.15*PI,.85*PI);g.stroke();g.fillStyle='#fff';for(let i=0;i<4;i++){g.beginPath();g.moveTo(37+i*5,80);g.lineTo(39.5+i*5,85);g.lineTo(42+i*5,80);g.fill()}g.fillStyle='#ff8a80';g.beginPath();g.arc(30,70,4,0,7);g.fill()}
+const skM=new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(skC)});
+const fsC=document.createElement('canvas');fsC.width=64;fsC.height=64;{const g=fsC.getContext('2d');g.fillStyle='#1565c0';g.fillRect(0,0,64,64);[[14,14,'#ffca28'],[44,24,'#ff7043'],[20,44,'#66bb6a'],[48,52,'#ffca28']].forEach(([x,y,c])=>{g.fillStyle=c;g.beginPath();g.ellipse(x,y,8,5,0,0,7);g.fill();g.beginPath();g.moveTo(x+6,y);g.lineTo(x+13,y-5);g.lineTo(x+13,y+5);g.fill();g.fillStyle='#111';g.fillRect(x-5,y-2,2,2)})}
+const fsM=new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(fsC)});
 for(const h of[hipL,hipR]){h.add(at(box(.3,.8,.32,pantsM),0,-.4,0));const s=at(box(.34,.16,.46,shoeM),0,-.82,-.06);h.add(s);shoes.push(s)}
 const torso=at(box(.82,.9,.46,shirtM),0,1.35,0);body.add(torso);
 const shL=at(G(),-.53,1.72,0),shR=at(G(),.53,1.72,0);body.add(shL,shR);
@@ -372,12 +376,14 @@ const blob=new THREE.Mesh(new THREE.CircleGeometry(.6,20),new THREE.MeshBasicMat
 const item=id=>ITEMS.find(i=>i.id===id);
 function dress(){
  acc.clear();
- const sh=item(S.equip.shirt);shirtM.color.setHex(sh?sh.color:0xff4d6d);torso.material=sh&&sh.shape==='ny'?[shirtM,shirtM,shirtM,shirtM,nyM,nyM]:sh&&sh.shape==='camel'?[shirtM,shirtM,shirtM,shirtM,cmM,cmM]:shirtM;
+ const sh=item(S.equip.shirt);shirtM.color.setHex(sh?sh.color:0xff4d6d);torso.material=sh&&sh.shape==='ny'?[shirtM,shirtM,shirtM,shirtM,nyM,nyM]:sh&&sh.shape==='camel'?[shirtM,shirtM,shirtM,shirtM,cmM,cmM]:sh&&sh.shape==='shark'?[shirtM,shirtM,shirtM,shirtM,skM,skM]:shirtM;
  legX.forEach(m=>m.parent&&m.parent.remove(m));legX=[];
- const pa=item(S.equip.pants);pantsM.color.setHex(pa&&pa.shape==='shorts'?SKIN:PANTS);
+ const pa=item(S.equip.pants);pantsM.color.setHex(pa&&(pa.shape==='shorts'||pa.shape==='fish')?SKIN:PANTS);
+ if(pa&&pa.shape==='fish')[hipL,hipR].forEach(hp=>{const a=at(box(.37,.46,.38,fsM),0,-.2,0),c=at(box(.38,.05,.39,0xffffff),0,.02,0);hp.add(a,c);legX.push(a,c)});
  if(pa&&pa.shape==='shorts')[hipL,hipR].forEach((hp,i)=>{const sd=i?1:-1;const a=at(box(.37,.46,.38,pa.color),0,-.2,0),b=at(box(.03,.46,.39,0xffffff),sd*.18,-.2,0),c=at(box(.38,.06,.39,0xffffff),0,-.42,0);hp.add(a,b,c);legX.push(a,b,c)});
  torso.scale.set(...(sh&&sh.shape==='coat'?[1.1,1.06,1.15]:[1,1,1]));
- const so=item(S.equip.shoes);shoeM.color.setHex(so?so.color:0xffffff);
+ const so=item(S.equip.shoes);shoeM.color.setHex(so?(so.shape==='flipflop'?SKIN:so.color):0xffffff);
+ if(so&&so.shape==='flipflop')shoes.forEach(sv=>{const a=at(box(.38,.05,.52,so.color),0,-.1,0),b=at(box(.05,.05,.3,0xffffff),0,.04,-.05),c=at(box(.3,.05,.05,0xffffff),0,.04,.05);sv.add(a,b,c);legX.push(a,b,c)});
  if(so&&so.shape==='boots')shoes.forEach(sv=>{const a=at(box(.33,.36,.34,so.color),0,.22,.06),b=at(box(.35,.05,.36,0x3e2723),0,.4,.06),c=at(box(.36,.05,.48,0x3e2723),0,-.08,0);sv.add(a,b,c);legX.push(a,b,c)});
  if(so&&so.shape==='bw')shoes.forEach(sv=>{const a=at(box(.36,.07,.48,0xffffff),0,-.06,0),b=at(box(.35,.07,.12,0xffffff),0,.02,-.18),c=at(box(.36,.04,.2,0xffffff),0,.06,.1);sv.add(a,b,c);legX.push(a,b,c)});
  shoes.forEach(s=>{if(so&&so.shape==='flip'){s.scale.set(1.1,.5,2.2);s.position.z=-.4}else{s.scale.set(1,1,1);s.position.z=-.06}});
@@ -395,6 +401,7 @@ function dress(){
  if(gl){const c=gl.color;
   if(gl.shape==='shades'){acc.add(at(box(.24,.14,.04,c),-.14,2.17,-.31));acc.add(at(box(.24,.14,.04,c),.14,2.17,-.31));acc.add(at(box(.64,.04,.04,c),0,2.21,-.31))}
   if(gl.shape==='pixel'){const P=(x,y,w=.06,h=.06,cc=c)=>acc.add(at(box(w,h,.04,cc),x,y,-.33));P(0,2.24,.68,.06);for(const sd of[-1,1]){P(sd*.18,2.18,.26,.07);P(sd*.18,2.12,.2,.06);P(sd*.2,2.07,.12,.05);P(sd*.12+.0,2.19,.05,.03,0xffffff);P(sd*.08,2.14,.04,.03,0xffffff)}}
+  if(gl.shape==='swim'){const lm=new THREE.MeshLambertMaterial({color:c,transparent:true,opacity:.8});for(const sd of[-1,1]){const l=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,.06,16),lm);l.rotation.x=PI/2;acc.add(at(l,sd*.15,2.17,-.32));const r=new THREE.Mesh(new THREE.TorusGeometry(.12,.025,6,16),M(0x263238));acc.add(at(r,sd*.15,2.17,-.33))}acc.add(at(box(.08,.03,.03,0x263238),0,2.17,-.33));acc.add(at(box(.67,.05,.6,0x263238),0,2.18,0))}
   if(gl.shape==='goggles'){acc.add(at(box(.6,.22,.08,c),0,2.18,-.32));acc.add(at(box(.67,.08,.6,0x333333),0,2.18,0))}
   if(gl.shape==='mask'){acc.add(at(box(.52,.3,.1,new THREE.MeshLambertMaterial({color:c,transparent:true,opacity:.75})),0,2.14,-.34));acc.add(at(box(.67,.07,.6,0x333333),0,2.18,0));acc.add(at(cyl(.04,.04,.7,0xffeb3b),.37,2.4,-.1))}
  }
